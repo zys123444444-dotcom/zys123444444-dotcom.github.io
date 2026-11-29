@@ -1,29 +1,26 @@
 {
-  "version": "2.4.293",
-  "versionCode": 24293,
+  "version": "2.4.294",
+  "versionCode": 24294,
   "size": 28463733,
-  "md5": "94244f3209bb558cf68b8e3ad35d3660",
+  "md5": "1ac01c631eec4664edbf0f44b87df9a1",
   "notes": [
-    "**报告码同源**：2.4.284 起「打包诊断日志」屏幕显示的是包码，上传的小诊断却另摇随机码 →",
-    "**完整包同传**：点按钮先传小诊断（`kind=manual`，~350B），再传完整包",
-    "**设备时钟偏差提示**：用响应头 `Date:` 当参考，|偏差| ≥ 3 分钟时，取流失败提示条改说",
-    "判据（真机 2.4.293）：屏幕 `6HGZ9X` → 服务端 `/list?code=6HGZ9X` 回 **2 条**",
-    "回归：退出连测 5/5（0.72~0.87s）；首帧 A/B 2.4.293 vs 2.4.292 各 6 轮 **无回归**；启动冒烟 PASS。",
-    "已知 / 未验：失败路径仍只传小诊断（按用户要求先保持）；「关于本机」底部旧文案"
+    "**失败上报可见**：取流失败自动上报小诊断后，重试文案追加「· 诊断已上报 <6 位码>」（成功才显示），",
+    "**文案纠错**：「关于本机」底部由「打包不联网、不上传」（2.4.283 起已过时）改为",
+    "回归：不动取流/播放/上报行为本身；上报失败时仍落 outbox，且不显示码。"
   ],
-  "url": "https://gh-proxy.com/https://github.com/zys123444444-dotcom/zys123444444-dotcom.github.io/releases/download/v2.4.293/hongguodong2.4.293.nro",
+  "url": "https://gh-proxy.com/https://github.com/zys123444444-dotcom/zys123444444-dotcom.github.io/releases/download/v2.4.294/hongguodong2.4.294.nro",
   "mirrors": [
-    "https://gh-proxy.com/https://github.com/zys123444444-dotcom/zys123444444-dotcom.github.io/releases/download/v2.4.293/hongguodong2.4.293.nro",
-    "https://ghproxy.net/https://github.com/zys123444444-dotcom/zys123444444-dotcom.github.io/releases/download/v2.4.293/hongguodong2.4.293.nro",
-    "https://ghfast.top/https://github.com/zys123444444-dotcom/zys123444444-dotcom.github.io/releases/download/v2.4.293/hongguodong2.4.293.nro",
-    "https://github.com/zys123444444-dotcom/zys123444444-dotcom.github.io/releases/download/v2.4.293/hongguodong2.4.293.nro"
+    "https://gh-proxy.com/https://github.com/zys123444444-dotcom/zys123444444-dotcom.github.io/releases/download/v2.4.294/hongguodong2.4.294.nro",
+    "https://ghproxy.net/https://github.com/zys123444444-dotcom/zys123444444-dotcom.github.io/releases/download/v2.4.294/hongguodong2.4.294.nro",
+    "https://ghfast.top/https://github.com/zys123444444-dotcom/zys123444444-dotcom.github.io/releases/download/v2.4.294/hongguodong2.4.294.nro",
+    "https://github.com/zys123444444-dotcom/zys123444444-dotcom.github.io/releases/download/v2.4.294/hongguodong2.4.294.nro"
   ],
   "notice": {
     "lines": [
       "红果冻 NRO 2.4.91：分类页黑方块/页签十字键/下载确认框/计数口径 已修"
     ]
   },
-  "published": "2026-11-29T20:21:33+08:00",
+  "published": "2026-11-29T22:37:40+08:00",
   "strategy": {
     "version": 1,
     "vt_sign_v2": 1,
@@ -32,13 +29,13 @@
     "rotate_cooldown_sec": 60,
     "prefer_v2": 0
   },
-  "gz_url": "https://gh-proxy.com/https://github.com/zys123444444-dotcom/zys123444444-dotcom.github.io/releases/download/v2.4.293/hongguodong2.4.293.nro.gz",
-  "gz_md5": "4e15b54a4e1b341c06e380533f5e2567",
-  "gz_size": 13604013,
+  "gz_url": "https://gh-proxy.com/https://github.com/zys123444444-dotcom/zys123444444-dotcom.github.io/releases/download/v2.4.294/hongguodong2.4.294.nro.gz",
+  "gz_md5": "ff29292a2b89cace712820818ec1bb2c",
+  "gz_size": 13603871,
   "gz_mirrors": [
-    "https://gh-proxy.com/https://github.com/zys123444444-dotcom/zys123444444-dotcom.github.io/releases/download/v2.4.293/hongguodong2.4.293.nro.gz",
-    "https://ghproxy.net/https://github.com/zys123444444-dotcom/zys123444444-dotcom.github.io/releases/download/v2.4.293/hongguodong2.4.293.nro.gz",
-    "https://ghfast.top/https://github.com/zys123444444-dotcom/zys123444444-dotcom.github.io/releases/download/v2.4.293/hongguodong2.4.293.nro.gz",
-    "https://github.com/zys123444444-dotcom/zys123444444-dotcom.github.io/releases/download/v2.4.293/hongguodong2.4.293.nro.gz"
+    "https://gh-proxy.com/https://github.com/zys123444444-dotcom/zys123444444-dotcom.github.io/releases/download/v2.4.294/hongguodong2.4.294.nro.gz",
+    "https://ghproxy.net/https://github.com/zys123444444-dotcom/zys123444444-dotcom.github.io/releases/download/v2.4.294/hongguodong2.4.294.nro.gz",
+    "https://ghfast.top/https://github.com/zys123444444-dotcom/zys123444444-dotcom.github.io/releases/download/v2.4.294/hongguodong2.4.294.nro.gz",
+    "https://github.com/zys123444444-dotcom/zys123444444-dotcom.github.io/releases/download/v2.4.294/hongguodong2.4.294.nro.gz"
   ]
 }
