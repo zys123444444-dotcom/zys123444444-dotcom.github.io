@@ -1,33 +1,37 @@
 {
-  "version": "2.9.609",
-  "url": "https://gh-proxy.com/https://github.com/zys123444444-dotcom/zys123444444-dotcom.github.io/releases/download/fanqie-dongxiaoshuo-v2.9.609/AAA-fq.nro",
+  "version": "2.9.614",
+  "url": "https://gh-proxy.com/https://github.com/zys123444444-dotcom/zys123444444-dotcom.github.io/releases/download/fanqie-dongxiaoshuo-v2.9.614/AAA-fq.nro",
   "notes": [
-    "**书架 / 最近观看页按 B 回「发现」**：原来只有「我的」页有 B→回发现的分支，这两页会落到",
-    "**「有更新」改为自动判断**：照什锦铺的口径——详情接口最新章数（serial_count）> 书架记录的章数",
-    "**详情缓存字段清洗**：简介里的换行/制表符会把缓存行拆成多行，读端字段错位导致 serial 永远读成 0；",
-    "书架页按 B：回发现页，不再误触退出。",
-    "书架「有更新」：显示真的更新了章节的书（本轮设备 17 本里 8 本），不再是一片空白。",
-    "底部提示去掉过时的「Y 标记状态」（Y 实际是刷新首页）。",
-    "页面保活下侧门 goto / 底栏切页后，书架页可能显示首页的卡片（共享 recycler 未换回数据源）。",
-    "「有更新」首次扫描约 19 秒，期间页面显示 0 条（无\"正在检查更新\"提示）。"
+    "**页面保活下的数据源错乱**：书架 / 最近观看 / 首页共用一个网格，命中「缓存不重建」时只切可见性，",
+    "**「有更新」冷启动 19 秒**：详情缓存读端按换行切字段、写端用制表符分隔，上一版清洗简介后缓存变单行 →",
+    "**首次扫描没有反馈**：检查期间状态行显示「正在检查更新：N 本…」与进度，结束后恢复。",
+    "**顶栏叠字**：长状态文案会压住右上角版本号，状态行右边界让位（44→100）。",
+    "**点一个筛选后其它顶部按钮全部点不动**：筛选结果为 0 条时整屏空态覆盖层（1280×720 Box）在命中链里",
+    "**书架「想看 / 在看 / 已看」接入真实阅读状态**（照什锦铺口径）：",
+    "书架 ↔ 最近观看 ↔ 首页来回切不再串卡。",
+    "冷启动进书架：有缓存时「有更新」立刻出现（17 本里 8 本），缺的几本显示检查进度。",
+    "书架「想看 / 在看 / 已看」不再是空标签：按真实阅读进度分桶（设备实测 3 / 13 / 1）。",
+    "空态出现后，顶部筛选、搜索、底栏仍可点。",
+    "「读到最后一章」的端到端验收只覆盖了 1 章书；普通长书读到末章的路径要再测。",
+    "过期详情缓存（>6 小时）的实机路径、真实 HID 触摸仍未覆盖。"
   ],
-  "md5": "9da5d44b26fed1e9da93837791362f65",
+  "md5": "5030e723063279780bc6d4102f711124",
   "size": 28988948,
-  "versionCode": 29609,
+  "versionCode": 29614,
   "mirrors": [
-    "https://gh-proxy.com/https://github.com/zys123444444-dotcom/zys123444444-dotcom.github.io/releases/download/fanqie-dongxiaoshuo-v2.9.609/AAA-fq.nro",
-    "https://ghproxy.net/https://github.com/zys123444444-dotcom/zys123444444-dotcom.github.io/releases/download/fanqie-dongxiaoshuo-v2.9.609/AAA-fq.nro",
-    "https://ghfast.top/https://github.com/zys123444444-dotcom/zys123444444-dotcom.github.io/releases/download/fanqie-dongxiaoshuo-v2.9.609/AAA-fq.nro",
-    "https://github.com/zys123444444-dotcom/zys123444444-dotcom.github.io/releases/download/fanqie-dongxiaoshuo-v2.9.609/AAA-fq.nro"
+    "https://gh-proxy.com/https://github.com/zys123444444-dotcom/zys123444444-dotcom.github.io/releases/download/fanqie-dongxiaoshuo-v2.9.614/AAA-fq.nro",
+    "https://ghproxy.net/https://github.com/zys123444444-dotcom/zys123444444-dotcom.github.io/releases/download/fanqie-dongxiaoshuo-v2.9.614/AAA-fq.nro",
+    "https://ghfast.top/https://github.com/zys123444444-dotcom/zys123444444-dotcom.github.io/releases/download/fanqie-dongxiaoshuo-v2.9.614/AAA-fq.nro",
+    "https://github.com/zys123444444-dotcom/zys123444444-dotcom.github.io/releases/download/fanqie-dongxiaoshuo-v2.9.614/AAA-fq.nro"
   ],
-  "published": "2026-12-02T16:55:22+08:00",
-  "gz_url": "https://gh-proxy.com/https://github.com/zys123444444-dotcom/zys123444444-dotcom.github.io/releases/download/fanqie-dongxiaoshuo-v2.9.609/AAA-fq.nro.gz",
-  "gz_md5": "6df5f0625e8c7aa2350ad9cb082c6f76",
-  "gz_size": 13807988,
+  "published": "2026-12-02T22:01:46+08:00",
+  "gz_url": "https://gh-proxy.com/https://github.com/zys123444444-dotcom/zys123444444-dotcom.github.io/releases/download/fanqie-dongxiaoshuo-v2.9.614/AAA-fq.nro.gz",
+  "gz_md5": "e32d4b8d02f71711d504deb3b1166954",
+  "gz_size": 13813603,
   "gz_mirrors": [
-    "https://gh-proxy.com/https://github.com/zys123444444-dotcom/zys123444444-dotcom.github.io/releases/download/fanqie-dongxiaoshuo-v2.9.609/AAA-fq.nro.gz",
-    "https://ghproxy.net/https://github.com/zys123444444-dotcom/zys123444444-dotcom.github.io/releases/download/fanqie-dongxiaoshuo-v2.9.609/AAA-fq.nro.gz",
-    "https://ghfast.top/https://github.com/zys123444444-dotcom/zys123444444-dotcom.github.io/releases/download/fanqie-dongxiaoshuo-v2.9.609/AAA-fq.nro.gz",
-    "https://github.com/zys123444444-dotcom/zys123444444-dotcom.github.io/releases/download/fanqie-dongxiaoshuo-v2.9.609/AAA-fq.nro.gz"
+    "https://gh-proxy.com/https://github.com/zys123444444-dotcom/zys123444444-dotcom.github.io/releases/download/fanqie-dongxiaoshuo-v2.9.614/AAA-fq.nro.gz",
+    "https://ghproxy.net/https://github.com/zys123444444-dotcom/zys123444444-dotcom.github.io/releases/download/fanqie-dongxiaoshuo-v2.9.614/AAA-fq.nro.gz",
+    "https://ghfast.top/https://github.com/zys123444444-dotcom/zys123444444-dotcom.github.io/releases/download/fanqie-dongxiaoshuo-v2.9.614/AAA-fq.nro.gz",
+    "https://github.com/zys123444444-dotcom/zys123444444-dotcom.github.io/releases/download/fanqie-dongxiaoshuo-v2.9.614/AAA-fq.nro.gz"
   ]
 }
