@@ -1,36 +1,34 @@
 {
-  "version": "2.9.646",
-  "url": "https://gh-proxy.com/https://github.com/zys123444444-dotcom/zys123444444-dotcom.github.io/releases/download/fanqie-dongxiaoshuo-v2.9.646/AAA-fq.nro",
+  "version": "2.9.647",
+  "url": "https://gh-proxy.com/https://github.com/zys123444444-dotcom/zys123444444-dotcom.github.io/releases/download/fanqie-dongxiaoshuo-v2.9.647/AAA-fq.nro",
   "notes": [
-    "屏幕上偶尔冒出的**空蓝框**（焦点环画在看不见的控件上）不再靠\"哪页出问题补哪页\"：",
-    "顺带修掉 4 处\"界面元素藏起来了、但手柄焦点还能走上去\"的地方（批量下载的章节格、首页顶部分类按钮）。",
-    "播放页里来回切选集、切集、横竖屏切换之后，不会留下不属于本页的空框。",
-    "手柄不会走到看不见的按钮上（以前会\"按了没反应\"，其实焦点在藏起来的控件上）。",
-    "其它行为不变（键位、布局、进度、弹幕都没动）。",
-    "覆盖回 borealis 的 `view.cpp` 备份、删 `hg_focus_guard.hpp` 与 G60；`git` 恢复两个源文件。"
+    "若干\"晚一点/后台执行\"的回调（短剧预取、倍速读回校验、封面延迟隐藏、自检重试）现在会先确认页面还在，",
+    "没有界面、键位、布局、取流的改动。",
+    "正常使用没有区别；快速在短剧/播放页之间进出时更不容易出现偶发异常。",
+    "`git` 恢复 `hg_home_activity.cpp` / `hg_play_activity.cpp` / `hg_short_feed.cpp`，回退 HG_VERSION。"
   ],
-  "md5": "027b21a52446da14113fc947fcd25b45",
+  "md5": "9cc418015e1c4592e607713b75d1aaaa",
   "size": 29070868,
-  "versionCode": 29646,
+  "versionCode": 29647,
   "mirrors": [
-    "https://gh-proxy.com/https://github.com/zys123444444-dotcom/zys123444444-dotcom.github.io/releases/download/fanqie-dongxiaoshuo-v2.9.646/AAA-fq.nro",
-    "https://ghproxy.net/https://github.com/zys123444444-dotcom/zys123444444-dotcom.github.io/releases/download/fanqie-dongxiaoshuo-v2.9.646/AAA-fq.nro",
-    "https://ghfast.top/https://github.com/zys123444444-dotcom/zys123444444-dotcom.github.io/releases/download/fanqie-dongxiaoshuo-v2.9.646/AAA-fq.nro",
-    "https://github.com/zys123444444-dotcom/zys123444444-dotcom.github.io/releases/download/fanqie-dongxiaoshuo-v2.9.646/AAA-fq.nro"
+    "https://gh-proxy.com/https://github.com/zys123444444-dotcom/zys123444444-dotcom.github.io/releases/download/fanqie-dongxiaoshuo-v2.9.647/AAA-fq.nro",
+    "https://ghproxy.net/https://github.com/zys123444444-dotcom/zys123444444-dotcom.github.io/releases/download/fanqie-dongxiaoshuo-v2.9.647/AAA-fq.nro",
+    "https://ghfast.top/https://github.com/zys123444444-dotcom/zys123444444-dotcom.github.io/releases/download/fanqie-dongxiaoshuo-v2.9.647/AAA-fq.nro",
+    "https://github.com/zys123444444-dotcom/zys123444444-dotcom.github.io/releases/download/fanqie-dongxiaoshuo-v2.9.647/AAA-fq.nro"
   ],
-  "published": "2026-12-04T16:09:43+08:00",
-  "gz_url": "https://gh-proxy.com/https://github.com/zys123444444-dotcom/zys123444444-dotcom.github.io/releases/download/fanqie-dongxiaoshuo-v2.9.646/AAA-fq.nro.gz",
-  "gz_md5": "a71a4ebf1809daf63651125e3818f326",
-  "gz_size": 13869740,
+  "published": "2026-12-04T17:36:18+08:00",
+  "gz_url": "https://gh-proxy.com/https://github.com/zys123444444-dotcom/zys123444444-dotcom.github.io/releases/download/fanqie-dongxiaoshuo-v2.9.647/AAA-fq.nro.gz",
+  "gz_md5": "d1e582a538efa3fdba25d4c7d04ad039",
+  "gz_size": 13870234,
   "gz_mirrors": [
-    "https://gh-proxy.com/https://github.com/zys123444444-dotcom/zys123444444-dotcom.github.io/releases/download/fanqie-dongxiaoshuo-v2.9.646/AAA-fq.nro.gz",
-    "https://ghproxy.net/https://github.com/zys123444444-dotcom/zys123444444-dotcom.github.io/releases/download/fanqie-dongxiaoshuo-v2.9.646/AAA-fq.nro.gz",
-    "https://ghfast.top/https://github.com/zys123444444-dotcom/zys123444444-dotcom.github.io/releases/download/fanqie-dongxiaoshuo-v2.9.646/AAA-fq.nro.gz",
-    "https://github.com/zys123444444-dotcom/zys123444444-dotcom.github.io/releases/download/fanqie-dongxiaoshuo-v2.9.646/AAA-fq.nro.gz"
+    "https://gh-proxy.com/https://github.com/zys123444444-dotcom/zys123444444-dotcom.github.io/releases/download/fanqie-dongxiaoshuo-v2.9.647/AAA-fq.nro.gz",
+    "https://ghproxy.net/https://github.com/zys123444444-dotcom/zys123444444-dotcom.github.io/releases/download/fanqie-dongxiaoshuo-v2.9.647/AAA-fq.nro.gz",
+    "https://ghfast.top/https://github.com/zys123444444-dotcom/zys123444444-dotcom.github.io/releases/download/fanqie-dongxiaoshuo-v2.9.647/AAA-fq.nro.gz",
+    "https://github.com/zys123444444-dotcom/zys123444444-dotcom.github.io/releases/download/fanqie-dongxiaoshuo-v2.9.647/AAA-fq.nro.gz"
   ],
-  "patch_url": "https://gh-proxy.com/https://github.com/zys123444444-dotcom/zys123444444-dotcom.github.io/releases/download/fanqie-dongxiaoshuo-v2.9.646/AAA-fq.from-2.9.644.hgp",
-  "patch_md5": "3991f8d4301c4217f64045658ec73c26",
-  "patch_size": 8230941,
-  "patch_from": "2.9.644",
-  "patch_from_md5": "37cd220dacd9bdb2601328cd89582c4e"
+  "patch_url": "https://gh-proxy.com/https://github.com/zys123444444-dotcom/zys123444444-dotcom.github.io/releases/download/fanqie-dongxiaoshuo-v2.9.647/AAA-fq.from-2.9.646.hgp",
+  "patch_md5": "98fb019d7756c78b2918429af3a0597c",
+  "patch_size": 6365130,
+  "patch_from": "2.9.646",
+  "patch_from_md5": "027b21a52446da14113fc947fcd25b45"
 }
