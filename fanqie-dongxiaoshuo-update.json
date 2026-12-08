@@ -1,33 +1,24 @@
 {
-  "version": "2.9.691",
-  "url": "https://gh-proxy.com/https://github.com/zys123444444-dotcom/zys123444444-dotcom.github.io/releases/download/fanqie-dongxiaoshuo-v2.9.691/AAA-fq.nro",
-  "notes": [
-    "首页大卡（今日焦点）的 RIGHT 原来绑的是「下一本」：右卡一显示，按键就被这个动作吃掉，",
-    "右卡验收工具补了 fail-closed：锁心跳过期/输入门面 403 时不再静默按\"没点中\"判红",
-    "右卡期望值改用 App 自己声明的 `continue: pick`（与真实渲染同源），不再用会过期的类型缓存模型。",
-    "构建提速：`preflight` 77s → 20s（652 条特征串不再各起一次 grep）。",
-    "首页大卡上按一次 → 焦点就到「继续收听 / 最近阅读」卡，再按 A 打开的就是卡上那本；",
-    "桥注入 DPAD 一次会出两拍（真手柄是一拍）；本轮判据已按\"一拍也要到位\"设计，但真手柄未实测。",
-    "页签矩阵/首帧门的切页依赖按键注入，冷启动后第一次切页仍有 >14s 的偶发样本（沿用上一版备注）。",
-    "装回 2.9.688：/sdcard/dsh/re-hongguo/backups/fanqie-dongxiaoshuo-v2.9.688-release/AAA-fq.nro"
-  ],
-  "md5": "729c73a221dc29aef130f1f394bdc619",
-  "size": 29144596,
-  "versionCode": 29691,
+  "version": "2.9.730",
+  "url": "https://gh-proxy.com/https://github.com/zys123444444-dotcom/zys123444444-dotcom.github.io/releases/download/fanqie-dongxiaoshuo-v2.9.730/AAA-fq.nro",
+  "notes": [],
+  "md5": "e9e087535cdc181393c5f9c75f519018",
+  "size": 29218324,
+  "versionCode": 29730,
   "mirrors": [
-    "https://gh-proxy.com/https://github.com/zys123444444-dotcom/zys123444444-dotcom.github.io/releases/download/fanqie-dongxiaoshuo-v2.9.691/AAA-fq.nro",
-    "https://ghproxy.net/https://github.com/zys123444444-dotcom/zys123444444-dotcom.github.io/releases/download/fanqie-dongxiaoshuo-v2.9.691/AAA-fq.nro",
-    "https://ghfast.top/https://github.com/zys123444444-dotcom/zys123444444-dotcom.github.io/releases/download/fanqie-dongxiaoshuo-v2.9.691/AAA-fq.nro",
-    "https://github.com/zys123444444-dotcom/zys123444444-dotcom.github.io/releases/download/fanqie-dongxiaoshuo-v2.9.691/AAA-fq.nro"
+    "https://gh-proxy.com/https://github.com/zys123444444-dotcom/zys123444444-dotcom.github.io/releases/download/fanqie-dongxiaoshuo-v2.9.730/AAA-fq.nro",
+    "https://ghproxy.net/https://github.com/zys123444444-dotcom/zys123444444-dotcom.github.io/releases/download/fanqie-dongxiaoshuo-v2.9.730/AAA-fq.nro",
+    "https://ghfast.top/https://github.com/zys123444444-dotcom/zys123444444-dotcom.github.io/releases/download/fanqie-dongxiaoshuo-v2.9.730/AAA-fq.nro",
+    "https://github.com/zys123444444-dotcom/zys123444444-dotcom.github.io/releases/download/fanqie-dongxiaoshuo-v2.9.730/AAA-fq.nro"
   ],
-  "published": "2026-12-06T17:22:24+08:00",
-  "gz_url": "https://gh-proxy.com/https://github.com/zys123444444-dotcom/zys123444444-dotcom.github.io/releases/download/fanqie-dongxiaoshuo-v2.9.691/AAA-fq.nro.gz",
-  "gz_md5": "7feb75058a7edbc7d4618736a5956667",
-  "gz_size": 13897929,
+  "published": "2026-12-08T12:32:54+08:00",
+  "gz_url": "https://gh-proxy.com/https://github.com/zys123444444-dotcom/zys123444444-dotcom.github.io/releases/download/fanqie-dongxiaoshuo-v2.9.730/AAA-fq.nro.gz",
+  "gz_md5": "89cd99256216ad64ce17192a809d1e59",
+  "gz_size": 13918505,
   "gz_mirrors": [
-    "https://gh-proxy.com/https://github.com/zys123444444-dotcom/zys123444444-dotcom.github.io/releases/download/fanqie-dongxiaoshuo-v2.9.691/AAA-fq.nro.gz",
-    "https://ghproxy.net/https://github.com/zys123444444-dotcom/zys123444444-dotcom.github.io/releases/download/fanqie-dongxiaoshuo-v2.9.691/AAA-fq.nro.gz",
-    "https://ghfast.top/https://github.com/zys123444444-dotcom/zys123444444-dotcom.github.io/releases/download/fanqie-dongxiaoshuo-v2.9.691/AAA-fq.nro.gz",
-    "https://github.com/zys123444444-dotcom/zys123444444-dotcom.github.io/releases/download/fanqie-dongxiaoshuo-v2.9.691/AAA-fq.nro.gz"
+    "https://gh-proxy.com/https://github.com/zys123444444-dotcom/zys123444444-dotcom.github.io/releases/download/fanqie-dongxiaoshuo-v2.9.730/AAA-fq.nro.gz",
+    "https://ghproxy.net/https://github.com/zys123444444-dotcom/zys123444444-dotcom.github.io/releases/download/fanqie-dongxiaoshuo-v2.9.730/AAA-fq.nro.gz",
+    "https://ghfast.top/https://github.com/zys123444444-dotcom/zys123444444-dotcom.github.io/releases/download/fanqie-dongxiaoshuo-v2.9.730/AAA-fq.nro.gz",
+    "https://github.com/zys123444444-dotcom/zys123444444-dotcom.github.io/releases/download/fanqie-dongxiaoshuo-v2.9.730/AAA-fq.nro.gz"
   ]
 }
