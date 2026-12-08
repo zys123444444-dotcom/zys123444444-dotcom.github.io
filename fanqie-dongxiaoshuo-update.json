@@ -1,24 +1,31 @@
 {
-  "version": "2.9.730",
-  "url": "https://gh-proxy.com/https://github.com/zys123444444-dotcom/zys123444444-dotcom.github.io/releases/download/fanqie-dongxiaoshuo-v2.9.730/AAA-fq.nro",
-  "notes": [],
-  "md5": "e9e087535cdc181393c5f9c75f519018",
-  "size": 29218324,
-  "versionCode": 29730,
-  "mirrors": [
-    "https://gh-proxy.com/https://github.com/zys123444444-dotcom/zys123444444-dotcom.github.io/releases/download/fanqie-dongxiaoshuo-v2.9.730/AAA-fq.nro",
-    "https://ghproxy.net/https://github.com/zys123444444-dotcom/zys123444444-dotcom.github.io/releases/download/fanqie-dongxiaoshuo-v2.9.730/AAA-fq.nro",
-    "https://ghfast.top/https://github.com/zys123444444-dotcom/zys123444444-dotcom.github.io/releases/download/fanqie-dongxiaoshuo-v2.9.730/AAA-fq.nro",
-    "https://github.com/zys123444444-dotcom/zys123444444-dotcom.github.io/releases/download/fanqie-dongxiaoshuo-v2.9.730/AAA-fq.nro"
+  "version": "2.9.744",
+  "url": "https://gh-proxy.com/https://github.com/zys123444444-dotcom/zys123444444-dotcom.github.io/releases/download/fanqie-dongxiaoshuo-v2.9.744/AAA-fq.nro",
+  "notes": [
+    "`video-sync` 默认 **audio**（取消「≥2x 自动 display-tempo」——红果冻实测 2x 下音画不同步）；",
+    "`framedrop`：≥1.9x → `vo`，低倍速 → `no`；`FILE_LOADED` 后再下发一次（loadfile 会把 framedrop 复位成默认）；",
+    "flags 覆写：`hg-interp / hg-tempo / hg-resample / hg-vdrop / hg-keepaudio / hg-fdrop`。",
+    "用户报的「加载 300 秒」原始现场**没有复现**（只做了兜底，没找到那一条的根因）；",
+    "2x 的「framedrop 重下发」在 2.9.744 上还没跑满 50 秒验证（2.9.743 的 30 秒段是零掉帧）；",
+    "`dead_load` 的失败分支没在真机触发过。"
   ],
-  "published": "2026-12-08T12:32:54+08:00",
-  "gz_url": "https://gh-proxy.com/https://github.com/zys123444444-dotcom/zys123444444-dotcom.github.io/releases/download/fanqie-dongxiaoshuo-v2.9.730/AAA-fq.nro.gz",
-  "gz_md5": "89cd99256216ad64ce17192a809d1e59",
-  "gz_size": 13918505,
+  "md5": "83f03f71222e26759a602f4e7d53b320",
+  "size": 29218324,
+  "versionCode": 29744,
+  "mirrors": [
+    "https://gh-proxy.com/https://github.com/zys123444444-dotcom/zys123444444-dotcom.github.io/releases/download/fanqie-dongxiaoshuo-v2.9.744/AAA-fq.nro",
+    "https://ghproxy.net/https://github.com/zys123444444-dotcom/zys123444444-dotcom.github.io/releases/download/fanqie-dongxiaoshuo-v2.9.744/AAA-fq.nro",
+    "https://ghfast.top/https://github.com/zys123444444-dotcom/zys123444444-dotcom.github.io/releases/download/fanqie-dongxiaoshuo-v2.9.744/AAA-fq.nro",
+    "https://github.com/zys123444444-dotcom/zys123444444-dotcom.github.io/releases/download/fanqie-dongxiaoshuo-v2.9.744/AAA-fq.nro"
+  ],
+  "published": "2026-12-08T20:30:46+08:00",
+  "gz_url": "https://gh-proxy.com/https://github.com/zys123444444-dotcom/zys123444444-dotcom.github.io/releases/download/fanqie-dongxiaoshuo-v2.9.744/AAA-fq.nro.gz",
+  "gz_md5": "867c8e04e45181bd25d213596099aae9",
+  "gz_size": 13925464,
   "gz_mirrors": [
-    "https://gh-proxy.com/https://github.com/zys123444444-dotcom/zys123444444-dotcom.github.io/releases/download/fanqie-dongxiaoshuo-v2.9.730/AAA-fq.nro.gz",
-    "https://ghproxy.net/https://github.com/zys123444444-dotcom/zys123444444-dotcom.github.io/releases/download/fanqie-dongxiaoshuo-v2.9.730/AAA-fq.nro.gz",
-    "https://ghfast.top/https://github.com/zys123444444-dotcom/zys123444444-dotcom.github.io/releases/download/fanqie-dongxiaoshuo-v2.9.730/AAA-fq.nro.gz",
-    "https://github.com/zys123444444-dotcom/zys123444444-dotcom.github.io/releases/download/fanqie-dongxiaoshuo-v2.9.730/AAA-fq.nro.gz"
+    "https://gh-proxy.com/https://github.com/zys123444444-dotcom/zys123444444-dotcom.github.io/releases/download/fanqie-dongxiaoshuo-v2.9.744/AAA-fq.nro.gz",
+    "https://ghproxy.net/https://github.com/zys123444444-dotcom/zys123444444-dotcom.github.io/releases/download/fanqie-dongxiaoshuo-v2.9.744/AAA-fq.nro.gz",
+    "https://ghfast.top/https://github.com/zys123444444-dotcom/zys123444444-dotcom.github.io/releases/download/fanqie-dongxiaoshuo-v2.9.744/AAA-fq.nro.gz",
+    "https://github.com/zys123444444-dotcom/zys123444444-dotcom.github.io/releases/download/fanqie-dongxiaoshuo-v2.9.744/AAA-fq.nro.gz"
   ]
 }
