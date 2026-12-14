@@ -28,7 +28,57 @@
     "vt_unsigned": 1,
     "rotate": 1,
     "rotate_cooldown_sec": 60,
-    "prefer_v2": 0
+    "prefer_v2": 0,
+    "cms_pool": [
+      {
+        "name": "lzizy3.com",
+        "base": "https://lzizy3.com/api.php/provide/vod"
+      },
+      {
+        "name": "lzizy2.com",
+        "base": "https://lzizy2.com/api.php/provide/vod"
+      },
+      {
+        "name": "lzizy.net",
+        "base": "http://lzizy.net/api.php/provide/vod"
+      },
+      {
+        "name": "api.zuidapi.com",
+        "base": "https://api.zuidapi.com/api.php/provide/vod"
+      },
+      {
+        "name": "lzizy5.com",
+        "base": "https://lzizy5.com/api.php/provide/vod"
+      },
+      {
+        "name": "api.wujinapi.com",
+        "base": "https://api.wujinapi.com/api.php/provide/vod"
+      },
+      {
+        "name": "zuidazy.co",
+        "base": "https://zuidazy.co/api.php/provide/vod"
+      },
+      {
+        "name": "lzizy8.com",
+        "base": "https://lzizy8.com/api.php/provide/vod"
+      },
+      {
+        "name": "www.mdzyapi.com",
+        "base": "https://www.mdzyapi.com/api.php/provide/vod"
+      },
+      {
+        "name": "caiji.moduapi.cc",
+        "base": "https://caiji.moduapi.cc/api.php/provide/vod"
+      },
+      {
+        "name": "api.ukuapi88.com",
+        "base": "https://api.ukuapi88.com/api.php/provide/vod"
+      },
+      {
+        "name": "www.lovedan.net",
+        "base": "https://www.lovedan.net/api.php/provide/vod"
+      }
+    ]
   },
   "gz_url": "https://gh-proxy.com/https://github.com/zys123444444-dotcom/zys123444444-dotcom.github.io/releases/download/v2.4.313/hongguodong2.4.313.nro.gz",
   "gz_md5": "a2c9db3b08371c04221a9155a0d51c54",
@@ -38,5 +88,6 @@
     "https://ghproxy.net/https://github.com/zys123444444-dotcom/zys123444444-dotcom.github.io/releases/download/v2.4.313/hongguodong2.4.313.nro.gz",
     "https://ghfast.top/https://github.com/zys123444444-dotcom/zys123444444-dotcom.github.io/releases/download/v2.4.313/hongguodong2.4.313.nro.gz",
     "https://github.com/zys123444444-dotcom/zys123444444-dotcom.github.io/releases/download/v2.4.313/hongguodong2.4.313.nro.gz"
-  ]
+  ],
+  "cms_pool_updated": "2026-12-14T10:55:30+08:00"
 }
