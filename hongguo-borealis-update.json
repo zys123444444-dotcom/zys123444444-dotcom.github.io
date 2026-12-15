@@ -1,29 +1,28 @@
 {
-  "version": "2.4.321",
-  "versionCode": 24321,
+  "version": "2.4.322",
+  "versionCode": 24322,
   "size": 28676725,
-  "md5": "c856ff78eb99ff1cac2ea720eceb93be",
+  "md5": "36fd45392a5fdef25ba09b4a3455626f",
   "notes": [
-    "修复详情页顶部集数重复显示「共 1000 集1000集」：当元数据 `ep_right` 只是纯集数（如 `1000集` / `共 1000 集`）时不再覆盖右侧状态标签（它已由左侧「共 N 集」显示）。",
-    "状态文案（连载中 / 已完结 / 更新至1000集 等）照常显示，不受影响。",
-    "修复底栏切换（LT/RT 或触摸）后焦点落到屏幕外/旧卡片、红框出现在右下角空白处的问题：切页与网格重建后显式把焦点落到本页第一张可见卡片（重置默认格 0 + 滚到顶部 + 校验落点）。",
-    "发现页、追剧页、最近观看页、下载页既有焦点行为保持不变；无数据页仍兜底到焦点容器。",
-    "新增 `tools/test_detail_epright.cpp` 宿主单测并接入 port-gates（G49c）；G49 增静态断言（详情页 ep_right 去重 / 底栏焦点落第一张可见卡 / bridge/inputd 诊断日志 / A/B 归档刷新 mtime）。",
-    "2.4.320 的搜索、HEVC/VVC 播放、倍速、详情元数据、退出修复均未改动。"
+    "修复搜索结果翻页后网格中间出现黑色空洞：2.4.320 引入的 `invalidateCellAt(oldSentinel)` 只把旧「加载更多」哨兵格从网格删掉，而回收循环只在可见区两端补格，中间空出来的索引永远不再创建，于是结果加载到第 2/3 页后原哨兵位置留下一个黑洞。",
+    "`RecyclingGrid::invalidateCellAt()` 改为原地重建：按新数据取新格、用与 `addCellAt()` 相同几何插回原位置，旧格回收；焦点落在旧格时由新格继承；不改 `renderedFrame/visibleMin/visibleMax/cellHeightCache`，其余卡片封面不闪、不重排。",
+    "新增 G49 静态断言（原地重建必需形态 + 「只删不补」旧形态阴性对照自检）与主日志 `[grid] invalidateCellAt 原地重建 idx=…`；真机搜索「七零」跨页验证原黑洞位置显示真实结果卡。",
+    "发版流程提效（不改 App 行为）：accept 启动冒烟优先复用本轮 A/B 候选侧真实启动/起播证据（版本逐轮校验，证据不足仍回退冷启动）；release-all 阶段 5 刚通过 precheck 后，release-hgd 跳过重复的 release-precheck；`startup-smoke.py --self-test` 补 A/B 证据复用阳性/阴性并修 su 下 `/tmp` 自检路径。",
+    "2.4.321 的详情页集数去重、底栏切页/返回焦点、2.4.320 的搜索封面/播放/退出修复均未改动。"
   ],
-  "url": "https://gh-proxy.com/https://github.com/zys123444444-dotcom/zys123444444-dotcom.github.io/releases/download/v2.4.321/hongguodong2.4.321.nro",
+  "url": "https://gh-proxy.com/https://github.com/zys123444444-dotcom/zys123444444-dotcom.github.io/releases/download/v2.4.322/hongguodong2.4.322.nro",
   "mirrors": [
-    "https://gh-proxy.com/https://github.com/zys123444444-dotcom/zys123444444-dotcom.github.io/releases/download/v2.4.321/hongguodong2.4.321.nro",
-    "https://ghproxy.net/https://github.com/zys123444444-dotcom/zys123444444-dotcom.github.io/releases/download/v2.4.321/hongguodong2.4.321.nro",
-    "https://ghfast.top/https://github.com/zys123444444-dotcom/zys123444444-dotcom.github.io/releases/download/v2.4.321/hongguodong2.4.321.nro",
-    "https://github.com/zys123444444-dotcom/zys123444444-dotcom.github.io/releases/download/v2.4.321/hongguodong2.4.321.nro"
+    "https://gh-proxy.com/https://github.com/zys123444444-dotcom/zys123444444-dotcom.github.io/releases/download/v2.4.322/hongguodong2.4.322.nro",
+    "https://ghproxy.net/https://github.com/zys123444444-dotcom/zys123444444-dotcom.github.io/releases/download/v2.4.322/hongguodong2.4.322.nro",
+    "https://ghfast.top/https://github.com/zys123444444-dotcom/zys123444444-dotcom.github.io/releases/download/v2.4.322/hongguodong2.4.322.nro",
+    "https://github.com/zys123444444-dotcom/zys123444444-dotcom.github.io/releases/download/v2.4.322/hongguodong2.4.322.nro"
   ],
   "notice": {
     "lines": [
       "红果冻 NRO 2.4.91：分类页黑方块/页签十字键/下载确认框/计数口径 已修"
     ]
   },
-  "published": "2026-12-15T18:58:04+08:00",
+  "published": "2026-12-15T20:00:06+08:00",
   "strategy": {
     "version": 1,
     "vt_sign_v2": 1,
@@ -82,14 +81,14 @@
       }
     ]
   },
-  "gz_url": "https://gh-proxy.com/https://github.com/zys123444444-dotcom/zys123444444-dotcom.github.io/releases/download/v2.4.321/hongguodong2.4.321.nro.gz",
-  "gz_md5": "44778b3d367d3a98f87462d767f0278d",
-  "gz_size": 13656790,
+  "gz_url": "https://gh-proxy.com/https://github.com/zys123444444-dotcom/zys123444444-dotcom.github.io/releases/download/v2.4.322/hongguodong2.4.322.nro.gz",
+  "gz_md5": "3a453dc216812e7b81ec3ebc597ebb2a",
+  "gz_size": 13658926,
   "gz_mirrors": [
-    "https://gh-proxy.com/https://github.com/zys123444444-dotcom/zys123444444-dotcom.github.io/releases/download/v2.4.321/hongguodong2.4.321.nro.gz",
-    "https://ghproxy.net/https://github.com/zys123444444-dotcom/zys123444444-dotcom.github.io/releases/download/v2.4.321/hongguodong2.4.321.nro.gz",
-    "https://ghfast.top/https://github.com/zys123444444-dotcom/zys123444444-dotcom.github.io/releases/download/v2.4.321/hongguodong2.4.321.nro.gz",
-    "https://github.com/zys123444444-dotcom/zys123444444-dotcom.github.io/releases/download/v2.4.321/hongguodong2.4.321.nro.gz"
+    "https://gh-proxy.com/https://github.com/zys123444444-dotcom/zys123444444-dotcom.github.io/releases/download/v2.4.322/hongguodong2.4.322.nro.gz",
+    "https://ghproxy.net/https://github.com/zys123444444-dotcom/zys123444444-dotcom.github.io/releases/download/v2.4.322/hongguodong2.4.322.nro.gz",
+    "https://ghfast.top/https://github.com/zys123444444-dotcom/zys123444444-dotcom.github.io/releases/download/v2.4.322/hongguodong2.4.322.nro.gz",
+    "https://github.com/zys123444444-dotcom/zys123444444-dotcom.github.io/releases/download/v2.4.322/hongguodong2.4.322.nro.gz"
   ],
   "cms_pool_updated": "2026-12-14T10:55:30+08:00"
 }
