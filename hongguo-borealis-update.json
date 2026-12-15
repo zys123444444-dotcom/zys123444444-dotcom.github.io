@@ -1,28 +1,45 @@
 {
-  "version": "2.4.319",
-  "versionCode": 24319,
-  "size": 28541557,
-  "md5": "c652b510a2e9796e47df239e4a840d11",
+  "version": "2.4.320",
+  "versionCode": 24320,
+  "size": 28611189,
+  "md5": "8b0f9f749911cbdfd6e22d5213e0552f",
   "notes": [
-    "`CURLOPT_RESOLVE` 列表统一由 `ResolveList` RAII 托管：所有换句柄/析构先清选项再释放，`curl_easy_reset` 后显式清该选项；修复 CDN TTFB 探针与封面选源绕过退出闸门（改走 `hg_sock_perform`，每次尝试前检查是否在退出）；`hg_dec_stream` 归还池句柄前解绑 resolve。",
-    "退出事件起、最终返回/`_exit` 前强制 flush 主日志（`hg_log_flush_force`），并加日志 IO 锁；exit-mark 与主日志不再只剩两行。",
-    "新增静态闸门 G45（`tools/gate-curl-resolve.py`，含阴性自检）。",
-    "不改：搜索、取流、清晰度/解密、弹幕、下载、首帧数据源。",
-    "静态闸门 `tools/gate-curl-resolve.py`（G45）登记到 `gates-registry.tsv`，自检含真事故片段（7/7）。"
+    "修 HGE-1104：新集只有 `bytevc2` 档时不再报「没有可用档」。",
+    "ByteVC2 实为标准 H.266/VVC 码流（样本条目 `bvc2` + 配置盒 `bv2C`）；2.4.320 在自解密流 `hg_cenc` 里等长改写成 `vvc1` + `vvcC`，交给工程自带 FFmpeg VVC 解码器播放。",
+    "选档不再排除 `bytevc2`；保留原有 bytevc1/HEVC/H.264 优先顺序与倍速降档规则。",
+    "回归：常规 bytevc1 集、CENC 解密、退出链路不变。",
+    "ByteVC2 软解默认按 definition 封顶 540p（可 `flags/hg-vvc-cap.txt` 覆盖，0=不封顶）。",
+    "修掉播放主链路上的 exFAT 长帧：vostat/stream-url 改看门狗线程落盘；synctrace/sleep/exit flag 轮询挪后台；15s 最近观看写盘异步化；`hg_selftest_get` 不再每帧 fopen 4 次（缓存）。",
+    "参考 jiabenguiyin/hongguo-watch 的 ByteVC2 策略（ARM64 720p/ARM32 480p、软解）、zfdang/hongguo-open-player 的 bytevc2 转码方案与 wiliwili `mpv_core.cpp` 的 Switch 解码/同步选项（详见 change-intent 2.4.320）。",
+    "2.0x 自动把 framedrop 切到 vo（起播 2x 同样），避免 audio 时钟下漂移后追赶造成的“暂停一下再继续”。",
+    "切倍速路径不再在主线程写 hg-speed.txt / fopen 6 个 flag；倍速记忆与 flag 缓存都挪到看门狗线程。",
+    "VVC 软解 2x 档默认选 360p，并按分辨率映射实际倍速：360p→1.85x、480p→1.60x、540p+→1.50x（`flags/hg-speed2x.txt` 可强制覆盖；`flags/hg-vvc-2x-cap.txt` 可调 2x 分辨率上限）。",
+    "2x 档从详情页预取开始就用本剧记忆倍速选档，避免“2x 起播却拿 540p”。",
+    "真机 360p/1.85x：连续 12s `drop=0`、`blits≈59.9fps`、`playback=1.85x`；2.00x/360p 仍会每 3s 丢约 15-25 帧，证实 60fps 唯一帧超出 VVC 软解能力。HEVC 1080p 硬解保持 2.0x/60Hz 呈现。",
+    "修复 HGE-3101（mpv -13）：多 A 记录换行被带进 IP 直连 URL（`%0A` 导致 hostname 解析失败），现在只取首个 A 记录。",
+    "修复底栏下载页切页后焦点停在底栏/隐藏页的问题：切页强制把焦点收回本页内容（pageTakeFocus + 祖先可见性检查）。",
+    "播放页左上角去掉“（实际 1.50x）”提示，只显示档位。",
+    "真因：封面线程在 fqcore 的 curl 里，主线程退出拆 socket 时没有退出回调 → `_socketGetFd` Data Abort @0（crash report `1345226329901_057567944a501000`）。",
+    "修复：fqcore 两条 curl 路径装 XFERINFO 退出回调；封面兜底变体遇退出停止；3 次封面加载中退出无新崩溃报告。",
+    "搜索结果翻页后不再出现白色「加载更多…」空卡：第 2 页追加时重建原哨兵格位置（`invalidateCellAt(oldSentinel)`），旧哨兵不再留在第 3 格。",
+    "全站搜索封面能正常加载：App 搜索的签名 HEIC 封面改写为 byteimg JPEG 缩图模板；解码失败如实记录，不再把解不出的图计成成功。",
+    "数据源对空 title/cover 行加了日志与单测回归。",
+    "发版前新增 `release-ready-check`（参数/夹具/旧证据/base 可播/桥/锁/并发），A/B 证据绑定入口与夹具，来源不符自动归档重采；新增安全中止/槽位恢复脚本。",
+    "设备桥在发版/A-B 期间使用独占租约（单一设备客户端），日志读取统一正 offset+length，不再发大负 offset 触发 RST 熔断。"
   ],
-  "url": "https://gh-proxy.com/https://github.com/zys123444444-dotcom/zys123444444-dotcom.github.io/releases/download/v2.4.319/hongguodong2.4.319.nro",
+  "url": "https://gh-proxy.com/https://github.com/zys123444444-dotcom/zys123444444-dotcom.github.io/releases/download/v2.4.320/hongguodong2.4.320.nro",
   "mirrors": [
-    "https://gh-proxy.com/https://github.com/zys123444444-dotcom/zys123444444-dotcom.github.io/releases/download/v2.4.319/hongguodong2.4.319.nro",
-    "https://ghproxy.net/https://github.com/zys123444444-dotcom/zys123444444-dotcom.github.io/releases/download/v2.4.319/hongguodong2.4.319.nro",
-    "https://ghfast.top/https://github.com/zys123444444-dotcom/zys123444444-dotcom.github.io/releases/download/v2.4.319/hongguodong2.4.319.nro",
-    "https://github.com/zys123444444-dotcom/zys123444444-dotcom.github.io/releases/download/v2.4.319/hongguodong2.4.319.nro"
+    "https://gh-proxy.com/https://github.com/zys123444444-dotcom/zys123444444-dotcom.github.io/releases/download/v2.4.320/hongguodong2.4.320.nro",
+    "https://ghproxy.net/https://github.com/zys123444444-dotcom/zys123444444-dotcom.github.io/releases/download/v2.4.320/hongguodong2.4.320.nro",
+    "https://ghfast.top/https://github.com/zys123444444-dotcom/zys123444444-dotcom.github.io/releases/download/v2.4.320/hongguodong2.4.320.nro",
+    "https://github.com/zys123444444-dotcom/zys123444444-dotcom.github.io/releases/download/v2.4.320/hongguodong2.4.320.nro"
   ],
   "notice": {
     "lines": [
       "红果冻 NRO 2.4.91：分类页黑方块/页签十字键/下载确认框/计数口径 已修"
     ]
   },
-  "published": "2026-12-14T21:38:24+08:00",
+  "published": "2026-12-15T16:31:26+08:00",
   "strategy": {
     "version": 1,
     "vt_sign_v2": 1,
@@ -81,14 +98,14 @@
       }
     ]
   },
-  "gz_url": "https://gh-proxy.com/https://github.com/zys123444444-dotcom/zys123444444-dotcom.github.io/releases/download/v2.4.319/hongguodong2.4.319.nro.gz",
-  "gz_md5": "b1e037e790ceda2f00ea5dc2ace91ee1",
-  "gz_size": 13646042,
+  "gz_url": "https://gh-proxy.com/https://github.com/zys123444444-dotcom/zys123444444-dotcom.github.io/releases/download/v2.4.320/hongguodong2.4.320.nro.gz",
+  "gz_md5": "0e5ec6be1726ecca60ae78dcd6860db4",
+  "gz_size": 13654319,
   "gz_mirrors": [
-    "https://gh-proxy.com/https://github.com/zys123444444-dotcom/zys123444444-dotcom.github.io/releases/download/v2.4.319/hongguodong2.4.319.nro.gz",
-    "https://ghproxy.net/https://github.com/zys123444444-dotcom/zys123444444-dotcom.github.io/releases/download/v2.4.319/hongguodong2.4.319.nro.gz",
-    "https://ghfast.top/https://github.com/zys123444444-dotcom/zys123444444-dotcom.github.io/releases/download/v2.4.319/hongguodong2.4.319.nro.gz",
-    "https://github.com/zys123444444-dotcom/zys123444444-dotcom.github.io/releases/download/v2.4.319/hongguodong2.4.319.nro.gz"
+    "https://gh-proxy.com/https://github.com/zys123444444-dotcom/zys123444444-dotcom.github.io/releases/download/v2.4.320/hongguodong2.4.320.nro.gz",
+    "https://ghproxy.net/https://github.com/zys123444444-dotcom/zys123444444-dotcom.github.io/releases/download/v2.4.320/hongguodong2.4.320.nro.gz",
+    "https://ghfast.top/https://github.com/zys123444444-dotcom/zys123444444-dotcom.github.io/releases/download/v2.4.320/hongguodong2.4.320.nro.gz",
+    "https://github.com/zys123444444-dotcom/zys123444444-dotcom.github.io/releases/download/v2.4.320/hongguodong2.4.320.nro.gz"
   ],
   "cms_pool_updated": "2026-12-14T10:55:30+08:00"
 }
