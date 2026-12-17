@@ -1,28 +1,31 @@
 {
-  "version": "2.4.325",
-  "versionCode": 24325,
+  "version": "2.4.326",
+  "versionCode": 24326,
   "size": 28684917,
-  "md5": "c962201206e00371b43c1177e2fff6e4",
+  "md5": "7438cbb14d96b2ab7bf5dd877685aa34",
   "notes": [
-    "清晰度选档（2.4.324）三处遗留修复（来自番茄冻 review）：",
-    "首播取流未完成时打开「清晰度」面板，取流返回后自动刷新真实档位与当前档高亮（不用关掉重开）。",
-    "直链缓存改存原始 tiers，读缓存时按当前清晰度上限（含 VVC 上限/倍速降档）过滤：改 `flags/hg-vvc-cap.txt` 后，同一集缓存命中也能看到被滤掉的档（不再必须 refresh）。",
-    "损坏/未知的清晰度偏好（如 `data/hg-quality.txt` 写 100）现在回落「自动」，不再变成无匹配档/反复重取。",
-    "默认「自动」选档口径、菜单/UI/入口、缓存文件格式（8 列兼容旧 4 列）不变。"
+    "修复 `[HGE-2102] 首页 HTML 抓取失败` 的 DNS 自愈缺陷：",
+    "`http_get_ex` 全部 IP 失败后清空进程内 DNS 与磁盘缓存（`hgj_dns_forget`），重新解析并重试一次（有界 1 次）；连续失败的 IP 立即丢弃。",
+    "`hgj_dns_lookup_all` 的 DoH 提供方从 2 家扩到 4 家（alidns / doh.pub / cloudflare / google），短超时失败即换下一家；DoH 全失败不再回退磁盘旧 IP，改由 curl 走系统 DNS。",
+    "磁盘 DNS 缓存过期改用墙钟时间（`time(NULL)`），修掉重启后按开机 tick 过期导致旧 IP 永不过期的问题。",
+    "首页主域名失败时回退 `https://www.hongguoduanju.com/`；前台请求连接超时由 4s 放宽到 6s（后台仍 3s）。",
+    "`home.fail` 事件新增 `curl=` / `http=` / `ips=` 字段，失败日志同样带上，便于远程定位。",
+    "首页失败后清 DNS 缓存自动重试一次；Y 重试与 10 分钟静默刷新也清 DNS 缓存；失败文案提示按 Y 重试。",
+    "首页解析、分页、卡片、播放、清晰度与取流协议不变。"
   ],
-  "url": "https://gh-proxy.com/https://github.com/zys123444444-dotcom/zys123444444-dotcom.github.io/releases/download/v2.4.325/hongguodong2.4.325.nro",
+  "url": "https://gh-proxy.com/https://github.com/zys123444444-dotcom/zys123444444-dotcom.github.io/releases/download/v2.4.326/hongguodong2.4.326.nro",
   "mirrors": [
-    "https://gh-proxy.com/https://github.com/zys123444444-dotcom/zys123444444-dotcom.github.io/releases/download/v2.4.325/hongguodong2.4.325.nro",
-    "https://ghproxy.net/https://github.com/zys123444444-dotcom/zys123444444-dotcom.github.io/releases/download/v2.4.325/hongguodong2.4.325.nro",
-    "https://ghfast.top/https://github.com/zys123444444-dotcom/zys123444444-dotcom.github.io/releases/download/v2.4.325/hongguodong2.4.325.nro",
-    "https://github.com/zys123444444-dotcom/zys123444444-dotcom.github.io/releases/download/v2.4.325/hongguodong2.4.325.nro"
+    "https://gh-proxy.com/https://github.com/zys123444444-dotcom/zys123444444-dotcom.github.io/releases/download/v2.4.326/hongguodong2.4.326.nro",
+    "https://ghproxy.net/https://github.com/zys123444444-dotcom/zys123444444-dotcom.github.io/releases/download/v2.4.326/hongguodong2.4.326.nro",
+    "https://ghfast.top/https://github.com/zys123444444-dotcom/zys123444444-dotcom.github.io/releases/download/v2.4.326/hongguodong2.4.326.nro",
+    "https://github.com/zys123444444-dotcom/zys123444444-dotcom.github.io/releases/download/v2.4.326/hongguodong2.4.326.nro"
   ],
   "notice": {
     "lines": [
       "红果冻 NRO 2.4.91：分类页黑方块/页签十字键/下载确认框/计数口径 已修"
     ]
   },
-  "published": "2026-12-17T09:29:07+08:00",
+  "published": "2026-12-18T05:48:10+08:00",
   "strategy": {
     "version": 1,
     "vt_sign_v2": 1,
@@ -81,14 +84,14 @@
       }
     ]
   },
-  "gz_url": "https://gh-proxy.com/https://github.com/zys123444444-dotcom/zys123444444-dotcom.github.io/releases/download/v2.4.325/hongguodong2.4.325.nro.gz",
-  "gz_md5": "f1320ac824eb42270abdf67ac7f1ef57",
-  "gz_size": 13669867,
+  "gz_url": "https://gh-proxy.com/https://github.com/zys123444444-dotcom/zys123444444-dotcom.github.io/releases/download/v2.4.326/hongguodong2.4.326.nro.gz",
+  "gz_md5": "203decf7e6f32a8ba5583d25a386995d",
+  "gz_size": 13671929,
   "gz_mirrors": [
-    "https://gh-proxy.com/https://github.com/zys123444444-dotcom/zys123444444-dotcom.github.io/releases/download/v2.4.325/hongguodong2.4.325.nro.gz",
-    "https://ghproxy.net/https://github.com/zys123444444-dotcom/zys123444444-dotcom.github.io/releases/download/v2.4.325/hongguodong2.4.325.nro.gz",
-    "https://ghfast.top/https://github.com/zys123444444-dotcom/zys123444444-dotcom.github.io/releases/download/v2.4.325/hongguodong2.4.325.nro.gz",
-    "https://github.com/zys123444444-dotcom/zys123444444-dotcom.github.io/releases/download/v2.4.325/hongguodong2.4.325.nro.gz"
+    "https://gh-proxy.com/https://github.com/zys123444444-dotcom/zys123444444-dotcom.github.io/releases/download/v2.4.326/hongguodong2.4.326.nro.gz",
+    "https://ghproxy.net/https://github.com/zys123444444-dotcom/zys123444444-dotcom.github.io/releases/download/v2.4.326/hongguodong2.4.326.nro.gz",
+    "https://ghfast.top/https://github.com/zys123444444-dotcom/zys123444444-dotcom.github.io/releases/download/v2.4.326/hongguodong2.4.326.nro.gz",
+    "https://github.com/zys123444444-dotcom/zys123444444-dotcom.github.io/releases/download/v2.4.326/hongguodong2.4.326.nro.gz"
   ],
   "cms_pool_updated": "2026-12-14T10:55:30+08:00"
 }
