@@ -1,34 +1,33 @@
 {
-  "version": "2.9.873",
-  "url": "https://gh-proxy.com/https://github.com/zys123444444-dotcom/zys123444444-dotcom.github.io/releases/download/fanqie-dongxiaoshuo-v2.9.873/AAA-fq.nro",
+  "version": "2.9.874",
+  "url": "https://gh-proxy.com/https://github.com/zys123444444-dotcom/zys123444444-dotcom.github.io/releases/download/fanqie-dongxiaoshuo-v2.9.874/AAA-fq.nro",
   "notes": [
-    "**DNS 失败自愈（fq_net 层）**：DoH 扩到两家（alidns + doh.pub，各 4s）；pin 后请求失败 → 立即作废该 host 的 DoH 缓存 → 重新解析 → 同一请求内有界重试 1 次（正常路径不变）。",
-    "**DNS 失败自愈（hgcore 层）**：`http_get_ex` 全 IP 失败 → 放掉网络串行锁 → 清该 host 四层 DNS 缓存 → 重解析 → 再试 1 轮（后台预取与起播快速失败窗口不重试；首页 HTML 入口按前台策略放行 1 轮，不被后台让路掐断）；`resolve_all` 在 DoH 全失败时不再回退单条/磁盘旧 IP，交 curl 系统 DNS。",
-    "**首页失败态**：首次失败即清两套 DNS 并自动重试一次（有旧列表时也重试但保留旧列表，不清空）；Y 刷新清两套 DNS；失败事件带结构化诊断 `home.fail page=1 code=… why=… curl=… http=… ips=… retried=… keep=…`。",
-    "**测试侧门（发版前清场）**：`flags/hg-dns-fail.txt`（DoH 全失败）、`flags/hg-net-fail.txt`（fq_net 与 hgcore 共用网络失败）、`flags/hg-http-first-round-fail.txt`（http_get_ex 第 1 轮注入失败）、`flags/hg-doh-skip-first.txt`（跳过第一家 DoH 验证 doh.pub）。",
-    "**共享工装**：新增 `check-nacp-version.py`（NACP/build.ninja 版本 == HG_VERSION，fq/hgd G96 门）；hgd CMakeLists 补 `CMAKE_CONFIGURE_DEPENDS source/hg_version.hpp`；V29 `backup-audit.py --deep --repair` 支持 `src/`、`src-hgd/`。",
-    "真实无线弱网 Phase C、同片源首帧 A/B（番茄冻无此门）未做；P0-2 的\"真实死 IP\"统计收益未做（以第一轮注入+第 2 轮成功验证路径）。",
-    "静态链：`chain-verify.sh 2.9.873` 全绿（preflight / build / snapshot / port-gates 含 G78/G85/G86/G95/G96 / verify-receipt）。",
-    "真机 `fq-dns-heal-2.9.873.py` r8 **20/20 pass**：正常首页零变化；DoH 全失败首页仍成功；网络失败两条 `home.fail` + 自动重试 → Y 恢复；doh.pub 命中（`doh: skip prov=1` + `doh: ok prov=2`）；P0-2 第 2 轮真实请求成功（首页 state=2、无 `home.fail`）。",
-    "发版链：release-preflight-fq 全绿后 `release-fq.sh 2.9.873 --patch-from 2.9.872 --deploy`。"
+    "**内联档不全时追一次完整多档（P0）**：`video_tab` 内联档位「可播但不全」（可播档 <4，或缺 720P/540P 任一侧）时，也会追一次响应的 `fallback_api`（有界 1 次，受取流总预算约束），拿到 ≥4 档完整档位；内联本就有 ≥4 档且含 720/540 的剧不触发（零额外请求）。保留 2.9.868 的 `codec_type=4→3` 改写与「只有 fallback 解析出可播档才替换」保护。",
+    "**清晰度菜单不再被自动上限藏档（P1）**：菜单始终展示全部可解码档（≤1080；显式偏好 >1080 时放宽到偏好），不再受 `hg-speedcap.txt` / 诊断侧门 `hg-maxshort.txt` 的自动上限过滤；自动选档仍按该上限执行（默认 1080 / ≥1.4x→720 / ≥1.9x→540），显式选择 720P/540P 口径不变。VVC/bytevc2 仍一律不参与选档/菜单。",
+    "**诊断**：内联追 fallback 的日志改为 `内联档不足（缺 720/540）→ 追 fallback_api(bytevc1)：ok=… bytes=… 档=…（可播=… 720=… 540=…）`。",
+    "可播 2~3 档的「可播但不全」真机样本未找到（验收剧集只有 1 档可播 / 5 档全两种形态）；该分支由 host 单测 `fqs::inline_need_fallback` 阳性断言覆盖，真机只验了 1 档可播（触发）与 5 档全（不触发）。",
+    "未移植红果冻 2.4.327 的最近观看目录过滤（番茄冻无此缺陷）、2x 显式选档特判（番茄冻已由 `preferShort` 覆盖）、540/576 互认（不软解 VVC）。",
+    "静态链：`chain-verify.sh 2.9.874` 全绿（preflight / build-su / snapshot / port-gates 含 G94+G96 / verify-receipt）。",
+    "host 单测（G94）：`tools/test_quality_select.cpp` PASS（菜单全量/自动仍取上限/显式 720/540/1440 + P0 判据阴阳性）。",
+    "真机：`fq-quality-2.9.874.py`（部署 + 冒烟 + 单次启动；见 `docs/evidence-2.9.874.md`）。"
   ],
-  "md5": "7951d947a6f647ecfc6fe11856fc4a11",
+  "md5": "52bf04bab043f04de74bca0636aea15a",
   "size": 30000660,
-  "versionCode": 29873,
+  "versionCode": 29874,
   "mirrors": [
-    "https://gh-proxy.com/https://github.com/zys123444444-dotcom/zys123444444-dotcom.github.io/releases/download/fanqie-dongxiaoshuo-v2.9.873/AAA-fq.nro",
-    "https://ghproxy.net/https://github.com/zys123444444-dotcom/zys123444444-dotcom.github.io/releases/download/fanqie-dongxiaoshuo-v2.9.873/AAA-fq.nro",
-    "https://ghfast.top/https://github.com/zys123444444-dotcom/zys123444444-dotcom.github.io/releases/download/fanqie-dongxiaoshuo-v2.9.873/AAA-fq.nro",
-    "https://github.com/zys123444444-dotcom/zys123444444-dotcom.github.io/releases/download/fanqie-dongxiaoshuo-v2.9.873/AAA-fq.nro"
+    "https://gh-proxy.com/https://github.com/zys123444444-dotcom/zys123444444-dotcom.github.io/releases/download/fanqie-dongxiaoshuo-v2.9.874/AAA-fq.nro",
+    "https://ghproxy.net/https://github.com/zys123444444-dotcom/zys123444444-dotcom.github.io/releases/download/fanqie-dongxiaoshuo-v2.9.874/AAA-fq.nro",
+    "https://ghfast.top/https://github.com/zys123444444-dotcom/zys123444444-dotcom.github.io/releases/download/fanqie-dongxiaoshuo-v2.9.874/AAA-fq.nro",
+    "https://github.com/zys123444444-dotcom/zys123444444-dotcom.github.io/releases/download/fanqie-dongxiaoshuo-v2.9.874/AAA-fq.nro"
   ],
-  "published": "2026-12-18T13:56:03+08:00",
-  "gz_url": "https://gh-proxy.com/https://github.com/zys123444444-dotcom/zys123444444-dotcom.github.io/releases/download/fanqie-dongxiaoshuo-v2.9.873/AAA-fq.nro.gz",
-  "gz_md5": "d03ce6eb7076052308da44caa95f109b",
-  "gz_size": 14345543,
+  "published": "2026-12-18T17:57:50+08:00",
+  "gz_url": "https://gh-proxy.com/https://github.com/zys123444444-dotcom/zys123444444-dotcom.github.io/releases/download/fanqie-dongxiaoshuo-v2.9.874/AAA-fq.nro.gz",
+  "gz_md5": "a4e112db7890842033ae8fbbe6441af8",
+  "gz_size": 14361042,
   "gz_mirrors": [
-    "https://gh-proxy.com/https://github.com/zys123444444-dotcom/zys123444444-dotcom.github.io/releases/download/fanqie-dongxiaoshuo-v2.9.873/AAA-fq.nro.gz",
-    "https://ghproxy.net/https://github.com/zys123444444-dotcom/zys123444444-dotcom.github.io/releases/download/fanqie-dongxiaoshuo-v2.9.873/AAA-fq.nro.gz",
-    "https://ghfast.top/https://github.com/zys123444444-dotcom/zys123444444-dotcom.github.io/releases/download/fanqie-dongxiaoshuo-v2.9.873/AAA-fq.nro.gz",
-    "https://github.com/zys123444444-dotcom/zys123444444-dotcom.github.io/releases/download/fanqie-dongxiaoshuo-v2.9.873/AAA-fq.nro.gz"
+    "https://gh-proxy.com/https://github.com/zys123444444-dotcom/zys123444444-dotcom.github.io/releases/download/fanqie-dongxiaoshuo-v2.9.874/AAA-fq.nro.gz",
+    "https://ghproxy.net/https://github.com/zys123444444-dotcom/zys123444444-dotcom.github.io/releases/download/fanqie-dongxiaoshuo-v2.9.874/AAA-fq.nro.gz",
+    "https://ghfast.top/https://github.com/zys123444444-dotcom/zys123444444-dotcom.github.io/releases/download/fanqie-dongxiaoshuo-v2.9.874/AAA-fq.nro.gz",
+    "https://github.com/zys123444444-dotcom/zys123444444-dotcom.github.io/releases/download/fanqie-dongxiaoshuo-v2.9.874/AAA-fq.nro.gz"
   ]
 }
