@@ -1,34 +1,34 @@
 {
-  "version": "2.9.872",
-  "url": "https://gh-proxy.com/https://github.com/zys123444444-dotcom/zys123444444-dotcom.github.io/releases/download/fanqie-dongxiaoshuo-v2.9.872/AAA-fq.nro",
+  "version": "2.9.873",
+  "url": "https://gh-proxy.com/https://github.com/zys123444444-dotcom/zys123444444-dotcom.github.io/releases/download/fanqie-dongxiaoshuo-v2.9.873/AAA-fq.nro",
   "notes": [
-    "**短剧下载选集多选**（2.9.869，移植红果冻 2.4.304）：下载选集页点格子=选中/取消（高亮红底、信息行显示「已选 N 集」）；Y（或「全选」按钮）全选/取消全选；X（或「下载所选」按钮）一次选清晰度后批量入队；手指按住拖动可按起点反向状态连选/连消。下载队列/取流/播放路径不变。",
-    "**取流稳定性：api5-normal-hl 末尾回退**（2.9.871，2.4.300 的真机验证版）：真机可达性验证 hl 可返回 video_tab 数据（一次 21.5KB/22.6KB ok=1；lf/lq 两次均空包），把 `api5-normal-hl.fqnovel.com` 追加到 video_tab / mvm / tg API 三条主 host 阶梯末尾（首选不变、失败仍走既有降权与空包上限）。",
-    "**预取完成事件 prefetch.done**（2.9.870 主日志 + 2.9.872 实时文件 `logs/hg-prefetch-done.txt`）：预取完成写 `ev=prefetch.done vid=… ok=0/1`；首帧门工具支持 `FQ_AB_EVENT_SETTLE=1` 等事件（默认关，行为不变）。",
-    "**可测性/回归**（2.9.872）：下载多选/拖选纯逻辑抽到 `hg_dl_select.hpp` 并接 host 单测（port-gates G95，阳性+阴性）；测试侧门 `flags/hg-host-fail.txt`（host 故障注入，仅测试用，发版前清场）；video_tab 首轮打印一次候选 host 梯队便于核验。",
-    "2.9.868 之后无已知回归；2.9.868 已修「只有 1080 一档」（VVC 集 fallback codec_type 4→3 拿 bytevc1 明文低档）。",
-    "未包含：同片源首帧 A/B 门（番茄冻暂无）、真实无线弱网 Phase C。",
-    "静态链：`chain-verify.sh 2.9.872` 全绿（preflight / build / snapshot / port-gates 含 G95 / verify-receipt）。",
-    "真机：部署 sha 一致 + startup-smoke PASS；下载多选（N=1 与 N=2 批量入队、全选/取消/0 选提示/返回）、手指拖选（用户实测正常）、prefetch.done 事件与去重阴性、host 注入 A/B（前 4 host 全跳过 → hl 接住；再加 hl 跳过 → v5 未命中回落旧链）。",
-    "发版链：release-preflight-fq 全绿后 `release-fq.sh 2.9.872 --patch-from 2.9.868 --deploy` 六阶段 + 一致性 9 项。"
+    "**DNS 失败自愈（fq_net 层）**：DoH 扩到两家（alidns + doh.pub，各 4s）；pin 后请求失败 → 立即作废该 host 的 DoH 缓存 → 重新解析 → 同一请求内有界重试 1 次（正常路径不变）。",
+    "**DNS 失败自愈（hgcore 层）**：`http_get_ex` 全 IP 失败 → 放掉网络串行锁 → 清该 host 四层 DNS 缓存 → 重解析 → 再试 1 轮（后台预取与起播快速失败窗口不重试；首页 HTML 入口按前台策略放行 1 轮，不被后台让路掐断）；`resolve_all` 在 DoH 全失败时不再回退单条/磁盘旧 IP，交 curl 系统 DNS。",
+    "**首页失败态**：首次失败即清两套 DNS 并自动重试一次（有旧列表时也重试但保留旧列表，不清空）；Y 刷新清两套 DNS；失败事件带结构化诊断 `home.fail page=1 code=… why=… curl=… http=… ips=… retried=… keep=…`。",
+    "**测试侧门（发版前清场）**：`flags/hg-dns-fail.txt`（DoH 全失败）、`flags/hg-net-fail.txt`（fq_net 与 hgcore 共用网络失败）、`flags/hg-http-first-round-fail.txt`（http_get_ex 第 1 轮注入失败）、`flags/hg-doh-skip-first.txt`（跳过第一家 DoH 验证 doh.pub）。",
+    "**共享工装**：新增 `check-nacp-version.py`（NACP/build.ninja 版本 == HG_VERSION，fq/hgd G96 门）；hgd CMakeLists 补 `CMAKE_CONFIGURE_DEPENDS source/hg_version.hpp`；V29 `backup-audit.py --deep --repair` 支持 `src/`、`src-hgd/`。",
+    "真实无线弱网 Phase C、同片源首帧 A/B（番茄冻无此门）未做；P0-2 的\"真实死 IP\"统计收益未做（以第一轮注入+第 2 轮成功验证路径）。",
+    "静态链：`chain-verify.sh 2.9.873` 全绿（preflight / build / snapshot / port-gates 含 G78/G85/G86/G95/G96 / verify-receipt）。",
+    "真机 `fq-dns-heal-2.9.873.py` r8 **20/20 pass**：正常首页零变化；DoH 全失败首页仍成功；网络失败两条 `home.fail` + 自动重试 → Y 恢复；doh.pub 命中（`doh: skip prov=1` + `doh: ok prov=2`）；P0-2 第 2 轮真实请求成功（首页 state=2、无 `home.fail`）。",
+    "发版链：release-preflight-fq 全绿后 `release-fq.sh 2.9.873 --patch-from 2.9.872 --deploy`。"
   ],
-  "md5": "a49289f5ab2a6d99c546a9ec7706a486",
+  "md5": "7951d947a6f647ecfc6fe11856fc4a11",
   "size": 30000660,
-  "versionCode": 29872,
+  "versionCode": 29873,
   "mirrors": [
-    "https://gh-proxy.com/https://github.com/zys123444444-dotcom/zys123444444-dotcom.github.io/releases/download/fanqie-dongxiaoshuo-v2.9.872/AAA-fq.nro",
-    "https://ghproxy.net/https://github.com/zys123444444-dotcom/zys123444444-dotcom.github.io/releases/download/fanqie-dongxiaoshuo-v2.9.872/AAA-fq.nro",
-    "https://ghfast.top/https://github.com/zys123444444-dotcom/zys123444444-dotcom.github.io/releases/download/fanqie-dongxiaoshuo-v2.9.872/AAA-fq.nro",
-    "https://github.com/zys123444444-dotcom/zys123444444-dotcom.github.io/releases/download/fanqie-dongxiaoshuo-v2.9.872/AAA-fq.nro"
+    "https://gh-proxy.com/https://github.com/zys123444444-dotcom/zys123444444-dotcom.github.io/releases/download/fanqie-dongxiaoshuo-v2.9.873/AAA-fq.nro",
+    "https://ghproxy.net/https://github.com/zys123444444-dotcom/zys123444444-dotcom.github.io/releases/download/fanqie-dongxiaoshuo-v2.9.873/AAA-fq.nro",
+    "https://ghfast.top/https://github.com/zys123444444-dotcom/zys123444444-dotcom.github.io/releases/download/fanqie-dongxiaoshuo-v2.9.873/AAA-fq.nro",
+    "https://github.com/zys123444444-dotcom/zys123444444-dotcom.github.io/releases/download/fanqie-dongxiaoshuo-v2.9.873/AAA-fq.nro"
   ],
-  "published": "2026-12-18T03:21:58+08:00",
-  "gz_url": "https://gh-proxy.com/https://github.com/zys123444444-dotcom/zys123444444-dotcom.github.io/releases/download/fanqie-dongxiaoshuo-v2.9.872/AAA-fq.nro.gz",
-  "gz_md5": "82e157c9d4d946ddfb09c9644493df8d",
-  "gz_size": 14340345,
+  "published": "2026-12-18T13:56:03+08:00",
+  "gz_url": "https://gh-proxy.com/https://github.com/zys123444444-dotcom/zys123444444-dotcom.github.io/releases/download/fanqie-dongxiaoshuo-v2.9.873/AAA-fq.nro.gz",
+  "gz_md5": "d03ce6eb7076052308da44caa95f109b",
+  "gz_size": 14345543,
   "gz_mirrors": [
-    "https://gh-proxy.com/https://github.com/zys123444444-dotcom/zys123444444-dotcom.github.io/releases/download/fanqie-dongxiaoshuo-v2.9.872/AAA-fq.nro.gz",
-    "https://ghproxy.net/https://github.com/zys123444444-dotcom/zys123444444-dotcom.github.io/releases/download/fanqie-dongxiaoshuo-v2.9.872/AAA-fq.nro.gz",
-    "https://ghfast.top/https://github.com/zys123444444-dotcom/zys123444444-dotcom.github.io/releases/download/fanqie-dongxiaoshuo-v2.9.872/AAA-fq.nro.gz",
-    "https://github.com/zys123444444-dotcom/zys123444444-dotcom.github.io/releases/download/fanqie-dongxiaoshuo-v2.9.872/AAA-fq.nro.gz"
+    "https://gh-proxy.com/https://github.com/zys123444444-dotcom/zys123444444-dotcom.github.io/releases/download/fanqie-dongxiaoshuo-v2.9.873/AAA-fq.nro.gz",
+    "https://ghproxy.net/https://github.com/zys123444444-dotcom/zys123444444-dotcom.github.io/releases/download/fanqie-dongxiaoshuo-v2.9.873/AAA-fq.nro.gz",
+    "https://ghfast.top/https://github.com/zys123444444-dotcom/zys123444444-dotcom.github.io/releases/download/fanqie-dongxiaoshuo-v2.9.873/AAA-fq.nro.gz",
+    "https://github.com/zys123444444-dotcom/zys123444444-dotcom.github.io/releases/download/fanqie-dongxiaoshuo-v2.9.873/AAA-fq.nro.gz"
   ]
 }
