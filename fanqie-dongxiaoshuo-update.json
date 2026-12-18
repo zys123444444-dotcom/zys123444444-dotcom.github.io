@@ -1,33 +1,30 @@
 {
-  "version": "2.9.874",
-  "url": "https://gh-proxy.com/https://github.com/zys123444444-dotcom/zys123444444-dotcom.github.io/releases/download/fanqie-dongxiaoshuo-v2.9.874/AAA-fq.nro",
+  "version": "2.9.875",
+  "url": "https://gh-proxy.com/https://github.com/zys123444444-dotcom/zys123444444-dotcom.github.io/releases/download/fanqie-dongxiaoshuo-v2.9.875/AAA-fq.nro",
   "notes": [
-    "**内联档不全时追一次完整多档（P0）**：`video_tab` 内联档位「可播但不全」（可播档 <4，或缺 720P/540P 任一侧）时，也会追一次响应的 `fallback_api`（有界 1 次，受取流总预算约束），拿到 ≥4 档完整档位；内联本就有 ≥4 档且含 720/540 的剧不触发（零额外请求）。保留 2.9.868 的 `codec_type=4→3` 改写与「只有 fallback 解析出可播档才替换」保护。",
-    "**清晰度菜单不再被自动上限藏档（P1）**：菜单始终展示全部可解码档（≤1080；显式偏好 >1080 时放宽到偏好），不再受 `hg-speedcap.txt` / 诊断侧门 `hg-maxshort.txt` 的自动上限过滤；自动选档仍按该上限执行（默认 1080 / ≥1.4x→720 / ≥1.9x→540），显式选择 720P/540P 口径不变。VVC/bytevc2 仍一律不参与选档/菜单。",
-    "**诊断**：内联追 fallback 的日志改为 `内联档不足（缺 720/540）→ 追 fallback_api(bytevc1)：ok=… bytes=… 档=…（可播=… 720=… 540=…）`。",
-    "可播 2~3 档的「可播但不全」真机样本未找到（验收剧集只有 1 档可播 / 5 档全两种形态）；该分支由 host 单测 `fqs::inline_need_fallback` 阳性断言覆盖，真机只验了 1 档可播（触发）与 5 档全（不触发）。",
-    "未移植红果冻 2.4.327 的最近观看目录过滤（番茄冻无此缺陷）、2x 显式选档特判（番茄冻已由 `preferShort` 覆盖）、540/576 互认（不软解 VVC）。",
-    "静态链：`chain-verify.sh 2.9.874` 全绿（preflight / build-su / snapshot / port-gates 含 G94+G96 / verify-receipt）。",
-    "host 单测（G94）：`tools/test_quality_select.cpp` PASS（菜单全量/自动仍取上限/显式 720/540/1440 + P0 判据阴阳性）。",
-    "真机：`fq-quality-2.9.874.py`（部署 + 冒烟 + 单次启动；见 `docs/evidence-2.9.874.md`）。"
+    "修复：高清晰度（1080p）+ 2 倍速播放时\"卡顿/掉帧\"——2.9.742 时代为治软解漂移而设的 `≥1.9x → framedrop=vo` 在 nvtegra-copy 硬解后反而让 mpv 的 VO 层误判丢帧（实测 2x 1080p 默认 vo 时 `vo-drop≈3.9/s`、`dec-drop=0`、`mistimed=0`、`efn≈50/s`、`render≈60/s`）。",
+    "改动：framedrop 默认统一为 `no`（任意倍速），抽出 `MPVCore::desiredFramedrop()` 作为唯一真值（默认 no；`flags/hg-fdrop.txt` 仍可覆写 `no/vo/decoder/decoder+vo`）；修正 `FILE_LOADED → 重下发 framedrop` 硬编码 `playSpeed>=1.9?\"vo\":\"no\"` 忽略覆写的缺陷（此前换集会把它强制拉回 vo，实测换集后 vdrop≈10/s）。",
+    "真机依据（2.9.874）：2x 1080p + `hg-fdrop.txt=no` 首集 43.5s `vo-drop=0`、`efn=50.0/s`、`apts-pt` 稳在 0.02~0.05s（无漂移）；默认 vo 同条件 `vo-drop≈3.9/s`。",
+    "回退：`flags/hg-fdrop.txt` 写 `vo`（即时回退旧策略）；版本回滚见 `docs/change-intent-2.9.875.md`。",
+    "不改：video-sync（默认 audio）、缓存/readahead（15s / 24MiB）、清晰度选档与取流逻辑。"
   ],
-  "md5": "52bf04bab043f04de74bca0636aea15a",
+  "md5": "b9dadc417e6577e0ece182d7d5f34698",
   "size": 30000660,
-  "versionCode": 29874,
+  "versionCode": 29875,
   "mirrors": [
-    "https://gh-proxy.com/https://github.com/zys123444444-dotcom/zys123444444-dotcom.github.io/releases/download/fanqie-dongxiaoshuo-v2.9.874/AAA-fq.nro",
-    "https://ghproxy.net/https://github.com/zys123444444-dotcom/zys123444444-dotcom.github.io/releases/download/fanqie-dongxiaoshuo-v2.9.874/AAA-fq.nro",
-    "https://ghfast.top/https://github.com/zys123444444-dotcom/zys123444444-dotcom.github.io/releases/download/fanqie-dongxiaoshuo-v2.9.874/AAA-fq.nro",
-    "https://github.com/zys123444444-dotcom/zys123444444-dotcom.github.io/releases/download/fanqie-dongxiaoshuo-v2.9.874/AAA-fq.nro"
+    "https://gh-proxy.com/https://github.com/zys123444444-dotcom/zys123444444-dotcom.github.io/releases/download/fanqie-dongxiaoshuo-v2.9.875/AAA-fq.nro",
+    "https://ghproxy.net/https://github.com/zys123444444-dotcom/zys123444444-dotcom.github.io/releases/download/fanqie-dongxiaoshuo-v2.9.875/AAA-fq.nro",
+    "https://ghfast.top/https://github.com/zys123444444-dotcom/zys123444444-dotcom.github.io/releases/download/fanqie-dongxiaoshuo-v2.9.875/AAA-fq.nro",
+    "https://github.com/zys123444444-dotcom/zys123444444-dotcom.github.io/releases/download/fanqie-dongxiaoshuo-v2.9.875/AAA-fq.nro"
   ],
-  "published": "2026-12-18T17:57:50+08:00",
-  "gz_url": "https://gh-proxy.com/https://github.com/zys123444444-dotcom/zys123444444-dotcom.github.io/releases/download/fanqie-dongxiaoshuo-v2.9.874/AAA-fq.nro.gz",
-  "gz_md5": "a4e112db7890842033ae8fbbe6441af8",
-  "gz_size": 14361042,
+  "published": "2026-12-18T22:49:06+08:00",
+  "gz_url": "https://gh-proxy.com/https://github.com/zys123444444-dotcom/zys123444444-dotcom.github.io/releases/download/fanqie-dongxiaoshuo-v2.9.875/AAA-fq.nro.gz",
+  "gz_md5": "e724d12e50324fd976fb0dcc6d4b4790",
+  "gz_size": 14345291,
   "gz_mirrors": [
-    "https://gh-proxy.com/https://github.com/zys123444444-dotcom/zys123444444-dotcom.github.io/releases/download/fanqie-dongxiaoshuo-v2.9.874/AAA-fq.nro.gz",
-    "https://ghproxy.net/https://github.com/zys123444444-dotcom/zys123444444-dotcom.github.io/releases/download/fanqie-dongxiaoshuo-v2.9.874/AAA-fq.nro.gz",
-    "https://ghfast.top/https://github.com/zys123444444-dotcom/zys123444444-dotcom.github.io/releases/download/fanqie-dongxiaoshuo-v2.9.874/AAA-fq.nro.gz",
-    "https://github.com/zys123444444-dotcom/zys123444444-dotcom.github.io/releases/download/fanqie-dongxiaoshuo-v2.9.874/AAA-fq.nro.gz"
+    "https://gh-proxy.com/https://github.com/zys123444444-dotcom/zys123444444-dotcom.github.io/releases/download/fanqie-dongxiaoshuo-v2.9.875/AAA-fq.nro.gz",
+    "https://ghproxy.net/https://github.com/zys123444444-dotcom/zys123444444-dotcom.github.io/releases/download/fanqie-dongxiaoshuo-v2.9.875/AAA-fq.nro.gz",
+    "https://ghfast.top/https://github.com/zys123444444-dotcom/zys123444444-dotcom.github.io/releases/download/fanqie-dongxiaoshuo-v2.9.875/AAA-fq.nro.gz",
+    "https://github.com/zys123444444-dotcom/zys123444444-dotcom.github.io/releases/download/fanqie-dongxiaoshuo-v2.9.875/AAA-fq.nro.gz"
   ]
 }
