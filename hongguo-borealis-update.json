@@ -1,47 +1,28 @@
 {
-  "version": "2.4.337",
-  "versionCode": 24337,
+  "version": "2.4.338",
+  "versionCode": 24338,
   "size": 28684917,
-  "md5": "4c24c47aea0d91dc874cc08875f33c09",
+  "md5": "21f79cd7a19ee10a8dc528e2ebdcbe26",
   "notes": [
-    "2x 倍速默认 `framedrop` 改为条件策略（按内容 fps 与是否软解，不再一律 `vo`）：",
-    "**25fps 硬解 2x → `no`**（恢复 0 丢帧收益）；",
-    "**30fps×2=60fps 满帧、60fps×1、软解 2x、fps 未知的 2x → `vo`**（保音画同步）；",
-    "阈值按 60Hz 面板的 95% 取 57（`fps×有效倍速`）；VVC 2x 的有效倍速 1.85x 不命中（30fps×1.85=55.5），保留 2.4.320 的 VVC 360p 0 丢帧路径；",
-    "其余 → `no`。",
-    "`flags/hg-fdrop.txt` 的 `no/vo/decoder/decoder+vo` 覆写仍最高优先；起播、本集沿用、切倍速三处统一走 `hg_pick_framedrop`。",
-    "不改 speed / video-sync / 缓存 / 清晰度选档 / VVC 2x 降速 / 取流 / UI。",
-    "诊断日志新增 `framedrop=…（原因 fps= spd=）` 与 `[hg] fdrop 缓存 fps=… soft=…`，便于定位。",
-    "修复：在播放页取流尚未返回时退回详情（播放页析构），取流后台任务随后访问已释放的页面成员（`fetchMu`）→ 抛异常 → 进程 abort 路径顺手调用 `plExit` 卸载共享字体 → 主线程渲染崩溃（崩溃报告显示 `Data Abort|ttUSHORT|nvgTextWithCursor|draw`）。",
-    "同版本还修复了「预览升级」「剧集列表」两个后台任务同类问题（派发前值捕获，不再持页面指针）。",
-    "另在 borealis async 任务循环加异常兜底：后台任务抛异常只记日志，不再掀翻整个进程。",
-    "不改取流协议/UI/播放行为。",
-    "全仓清理与 CR-20261219-01 同类的「异步回调持有已析构页面指针」写法（漫画/阅读/首页/搜索/设置更新/听书/详情下载）：派发前值捕获、回调补存活令牌；行为等价。",
-    "新增源码闸门 G98（`tools/gate-async-lifetime.py`）：async worker 不得解引用 this，sync/delay 回调必须验存活令牌；接入构建 port-gates 与阀门 V35。",
-    "borealis 的 sync/delay 任务队列补 `catch (...)`，后台回调异常只记日志不再退出进程。",
-    "**2.4.328**：`flags/hg-synctrace.txt` 开启时 `sync-trace.txt` 改为看门狗线程追加落盘（主线程只提交）；同版试过 2x 默认 `framedrop=no` 后不采纳（弱网缓存停顿后 A/V 偏移累积最高 0.76s），回退 `vo`。",
-    "**2.4.330**：新增 `logs/hg-mem.txt` 内存水位打点（看门狗线程落盘）；`rebuildGrid()` 增加分段 stage 便于定位冻结；`hg-focus.txt` 改后台队列追加 + 512KB 上限；`hg-cover-probe.txt` 默认关闭（需 `flags/hg-cover-probe-on.txt`）。",
-    "**2.4.331**：`hg-mem.txt` 增加 `heap=/arena=/m_used=/m_free=` 与启动早期 stage（`app:main-enter` … `app:before-home`）。",
-    "**2.4.332**：`hg-mem.txt` 增加系统整机物理内存分区 `sys_hint/sys_rc/sys0..sys3`。",
-    "**2.4.333**：`hg-mem.txt` 增加 `mono_ms=`；看门狗在 `createWindow` 后即进入 `startup` 段并给 `rebuildGrid` 段写 `tag=`；新增 `logs/hg-frame.txt` 慢帧/帧四段探针（512KB 上限）。",
-    "**2.4.334**：主日志 `logs/spike-wiliwili.log` → `logs/spike-hongguodong.log`（轮转与备用名同步；首次升级自动迁移旧文件；旧名仅读兼容）；配套工具 `switch-ctl` 等改新名并在过渡期按目录实际文件回落旧名。",
-    "30fps 夹具三项（default30 / onex30 / ovr_no30）因上游 `[HGE-1103] video_model 里没有 fallback_api` 未起播，未作为验收证据；",
-    "01:17 整机冻结根因未闭环，2.4.330–334 的探针留在版本里等复现（复测未再触发）；",
-    "2.4.327 清晰度/最近观看回归本版无相关改动，未重跑。"
+    "详情分集兜底补一个分支：当 `video_detail/v1` 接口拿不到分集，且官网 `/detail`、`/player/<id>` 两个 HTML 入口都失败时，现在会先试站方目录接口 `/reading/bookapi/directory/all_items/v/`（复用 2.4.291 已验证的 v5 签名 + 设备身份 + hosts 阶梯链路），失败再回落 CMS。",
+    "目录接口成功时回填剧名（`book_info.book_name`）并返回全量纯数字分集；失败不写详情缓存（红线不变）。",
+    "既有「官网 HTML 解析 0 集 → 目录接口兜底」分支保持不变（日志「官网 0 集 → 目录接口兜底」）；新分支日志为「接口+官网都失败 → 目录接口兜底」。",
+    "取流路由/播放解码/UI/签名算法均未改；`detail_from_api()` 成功路径不变。",
+    "`flags/hg-force-detail-web-fail.txt`：强制官网两个 HTML GET 失败；配合 `flags/hg-skip-detail-api.txt` 可确定性验证新分支。验收后请删除这两个 flag 与 `hg-fetch-probe.txt`。"
   ],
-  "url": "https://gh-proxy.com/https://github.com/zys123444444-dotcom/zys123444444-dotcom.github.io/releases/download/v2.4.337/hongguodong2.4.337.nro",
+  "url": "https://gh-proxy.com/https://github.com/zys123444444-dotcom/zys123444444-dotcom.github.io/releases/download/v2.4.338/hongguodong2.4.338.nro",
   "mirrors": [
-    "https://gh-proxy.com/https://github.com/zys123444444-dotcom/zys123444444-dotcom.github.io/releases/download/v2.4.337/hongguodong2.4.337.nro",
-    "https://ghproxy.net/https://github.com/zys123444444-dotcom/zys123444444-dotcom.github.io/releases/download/v2.4.337/hongguodong2.4.337.nro",
-    "https://ghfast.top/https://github.com/zys123444444-dotcom/zys123444444-dotcom.github.io/releases/download/v2.4.337/hongguodong2.4.337.nro",
-    "https://github.com/zys123444444-dotcom/zys123444444-dotcom.github.io/releases/download/v2.4.337/hongguodong2.4.337.nro"
+    "https://gh-proxy.com/https://github.com/zys123444444-dotcom/zys123444444-dotcom.github.io/releases/download/v2.4.338/hongguodong2.4.338.nro",
+    "https://ghproxy.net/https://github.com/zys123444444-dotcom/zys123444444-dotcom.github.io/releases/download/v2.4.338/hongguodong2.4.338.nro",
+    "https://ghfast.top/https://github.com/zys123444444-dotcom/zys123444444-dotcom.github.io/releases/download/v2.4.338/hongguodong2.4.338.nro",
+    "https://github.com/zys123444444-dotcom/zys123444444-dotcom.github.io/releases/download/v2.4.338/hongguodong2.4.338.nro"
   ],
   "notice": {
     "lines": [
       "红果冻 NRO 2.4.91：分类页黑方块/页签十字键/下载确认框/计数口径 已修"
     ]
   },
-  "published": "2026-12-18T23:31:48+08:00",
+  "published": "2026-12-19T00:49:22+08:00",
   "strategy": {
     "version": 1,
     "vt_sign_v2": 1,
@@ -100,14 +81,14 @@
       }
     ]
   },
-  "gz_url": "https://gh-proxy.com/https://github.com/zys123444444-dotcom/zys123444444-dotcom.github.io/releases/download/v2.4.337/hongguodong2.4.337.nro.gz",
-  "gz_md5": "f7f30bb2668d9020b20a6fabcbff8c9a",
-  "gz_size": 13691473,
+  "gz_url": "https://gh-proxy.com/https://github.com/zys123444444-dotcom/zys123444444-dotcom.github.io/releases/download/v2.4.338/hongguodong2.4.338.nro.gz",
+  "gz_md5": "4d012dbc63f0a0b43cb5b2de7157d8ca",
+  "gz_size": 13690139,
   "gz_mirrors": [
-    "https://gh-proxy.com/https://github.com/zys123444444-dotcom/zys123444444-dotcom.github.io/releases/download/v2.4.337/hongguodong2.4.337.nro.gz",
-    "https://ghproxy.net/https://github.com/zys123444444-dotcom/zys123444444-dotcom.github.io/releases/download/v2.4.337/hongguodong2.4.337.nro.gz",
-    "https://ghfast.top/https://github.com/zys123444444-dotcom/zys123444444-dotcom.github.io/releases/download/v2.4.337/hongguodong2.4.337.nro.gz",
-    "https://github.com/zys123444444-dotcom/zys123444444-dotcom.github.io/releases/download/v2.4.337/hongguodong2.4.337.nro.gz"
+    "https://gh-proxy.com/https://github.com/zys123444444-dotcom/zys123444444-dotcom.github.io/releases/download/v2.4.338/hongguodong2.4.338.nro.gz",
+    "https://ghproxy.net/https://github.com/zys123444444-dotcom/zys123444444-dotcom.github.io/releases/download/v2.4.338/hongguodong2.4.338.nro.gz",
+    "https://ghfast.top/https://github.com/zys123444444-dotcom/zys123444444-dotcom.github.io/releases/download/v2.4.338/hongguodong2.4.338.nro.gz",
+    "https://github.com/zys123444444-dotcom/zys123444444-dotcom.github.io/releases/download/v2.4.338/hongguodong2.4.338.nro.gz"
   ],
   "cms_pool_updated": "2026-12-14T10:55:30+08:00"
 }
