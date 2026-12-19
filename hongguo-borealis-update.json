@@ -1,28 +1,35 @@
 {
-  "version": "2.4.338",
-  "versionCode": 24338,
+  "version": "2.4.340",
+  "versionCode": 24340,
   "size": 28684917,
-  "md5": "21f79cd7a19ee10a8dc528e2ebdcbe26",
+  "md5": "a68f7768d36781bbbc70b3cd8ae424e5",
   "notes": [
-    "详情分集兜底补一个分支：当 `video_detail/v1` 接口拿不到分集，且官网 `/detail`、`/player/<id>` 两个 HTML 入口都失败时，现在会先试站方目录接口 `/reading/bookapi/directory/all_items/v/`（复用 2.4.291 已验证的 v5 签名 + 设备身份 + hosts 阶梯链路），失败再回落 CMS。",
-    "目录接口成功时回填剧名（`book_info.book_name`）并返回全量纯数字分集；失败不写详情缓存（红线不变）。",
-    "既有「官网 HTML 解析 0 集 → 目录接口兜底」分支保持不变（日志「官网 0 集 → 目录接口兜底」）；新分支日志为「接口+官网都失败 → 目录接口兜底」。",
-    "取流路由/播放解码/UI/签名算法均未改；`detail_from_api()` 成功路径不变。",
-    "`flags/hg-force-detail-web-fail.txt`：强制官网两个 HTML GET 失败；配合 `flags/hg-skip-detail-api.txt` 可确定性验证新分支。验收后请删除这两个 flag 与 `hg-fetch-probe.txt`。"
+    "**线程生命周期（2.4.339，P0）**：清除源码中残留的 3 处线程 detach ——",
+    "分类搜索后台建索引线程 `std::thread(...).detach()`（Switch 上 `pthread_detach` 返回 ENOSYS，`std::thread::detach()` 会抛 `std::system_error` 导致 terminate）改为堆对象、不 detach；",
+    "封面 lane 的 `pthread_detach(th)` 去掉（线程常驻整个进程，返回值原本被忽略）；",
+    "网络 worker 的 `g_qthread.detach()` 改为堆对象，退出时有界等待后 `join()`。",
+    "**音频恢复（2.4.339）**：播放中 mpv 报 `Error writing audio to device`（audren 瞬时欠载/设备重配）时，自动执行 `ao-reload` 重初始化音频输出，5s 节流；日志「[hg] 音频写设备失败 → 重初始化音频输出（ao-reload）」+ trace `audio: ao-reload`。可用 `flags/hg-audio-reload-off.txt` 关闭（阴性开关，默认无文件行为不变）。",
+    "**音频恢复的主线程安全（2.4.340，R-11）**：ao-reload 的日志回调在主线程运行；把阴性开关 `flags/hg-audio-reload-off.txt` 的读取移进 5s 节流窗内，并加焦点闸（失焦/挂起期不碰 SD），错误连发时最多每 5s 一次文件检查。",
+    "**闸门（工程侧）**：新增 G99（禁止 `std::thread::detach()`/`pthread_detach`）、G100（退出路径有界：3s guard + 网络/封面/curl 有界等待 + join）、G101（音频错误策略：5s 节流/可关异步 ao-reload + 焦点闸），均含真事故片段与阳/阴自检。",
+    "取流路由/播放解码（视频/音频）/UI/签名算法均未改。",
+    "`flags/hg-audio-reload-off.txt`：关闭音频 ao-reload 自愈（对照用）。",
+    "静态：port-gates 全绿（含 G96 NACP=2.4.340、G99/G100/G101）；verify-receipt `2.4.340 / strings_ok=true`。",
+    "真机：dev-preflight --full ALL GREEN；部署 sha 对齐；启动冒烟 PASS；play-smoke PASS（首帧 1622ms / 失败 0）；H1 失焦回归 17/17 PASS（播放中 HOME 挂起→恢复→退出干净）；10 分钟 HEVC 硬解竖屏长播 PASS；A/B（2.4.340 vs 2.4.338，search 入口 / 灵葫 ep3，5+5+2）**improved**。",
+    "未验证：ao-reload 真机触发（本轮日志 0 次 `Error writing audio to device`）、自然休眠→唤醒（需物理唤醒）、分类搜索分支真机不崩（静态 G99 绿 + ELF detach 调用点 0）。"
   ],
-  "url": "https://gh-proxy.com/https://github.com/zys123444444-dotcom/zys123444444-dotcom.github.io/releases/download/v2.4.338/hongguodong2.4.338.nro",
+  "url": "https://gh-proxy.com/https://github.com/zys123444444-dotcom/zys123444444-dotcom.github.io/releases/download/v2.4.340/hongguodong2.4.340.nro",
   "mirrors": [
-    "https://gh-proxy.com/https://github.com/zys123444444-dotcom/zys123444444-dotcom.github.io/releases/download/v2.4.338/hongguodong2.4.338.nro",
-    "https://ghproxy.net/https://github.com/zys123444444-dotcom/zys123444444-dotcom.github.io/releases/download/v2.4.338/hongguodong2.4.338.nro",
-    "https://ghfast.top/https://github.com/zys123444444-dotcom/zys123444444-dotcom.github.io/releases/download/v2.4.338/hongguodong2.4.338.nro",
-    "https://github.com/zys123444444-dotcom/zys123444444-dotcom.github.io/releases/download/v2.4.338/hongguodong2.4.338.nro"
+    "https://gh-proxy.com/https://github.com/zys123444444-dotcom/zys123444444-dotcom.github.io/releases/download/v2.4.340/hongguodong2.4.340.nro",
+    "https://ghproxy.net/https://github.com/zys123444444-dotcom/zys123444444-dotcom.github.io/releases/download/v2.4.340/hongguodong2.4.340.nro",
+    "https://ghfast.top/https://github.com/zys123444444-dotcom/zys123444444-dotcom.github.io/releases/download/v2.4.340/hongguodong2.4.340.nro",
+    "https://github.com/zys123444444-dotcom/zys123444444-dotcom.github.io/releases/download/v2.4.340/hongguodong2.4.340.nro"
   ],
   "notice": {
     "lines": [
       "红果冻 NRO 2.4.91：分类页黑方块/页签十字键/下载确认框/计数口径 已修"
     ]
   },
-  "published": "2026-12-19T08:19:49+08:00",
+  "published": "2026-12-19T20:22:27+08:00",
   "strategy": {
     "version": 1,
     "vt_sign_v2": 1,
@@ -81,14 +88,14 @@
       }
     ]
   },
-  "gz_url": "https://gh-proxy.com/https://github.com/zys123444444-dotcom/zys123444444-dotcom.github.io/releases/download/v2.4.338/hongguodong2.4.338.nro.gz",
-  "gz_md5": "4d012dbc63f0a0b43cb5b2de7157d8ca",
-  "gz_size": 13690139,
+  "gz_url": "https://gh-proxy.com/https://github.com/zys123444444-dotcom/zys123444444-dotcom.github.io/releases/download/v2.4.340/hongguodong2.4.340.nro.gz",
+  "gz_md5": "1826e22e0d885d52067cd9b5ae986486",
+  "gz_size": 13676735,
   "gz_mirrors": [
-    "https://gh-proxy.com/https://github.com/zys123444444-dotcom/zys123444444-dotcom.github.io/releases/download/v2.4.338/hongguodong2.4.338.nro.gz",
-    "https://ghproxy.net/https://github.com/zys123444444-dotcom/zys123444444-dotcom.github.io/releases/download/v2.4.338/hongguodong2.4.338.nro.gz",
-    "https://ghfast.top/https://github.com/zys123444444-dotcom/zys123444444-dotcom.github.io/releases/download/v2.4.338/hongguodong2.4.338.nro.gz",
-    "https://github.com/zys123444444-dotcom/zys123444444-dotcom.github.io/releases/download/v2.4.338/hongguodong2.4.338.nro.gz"
+    "https://gh-proxy.com/https://github.com/zys123444444-dotcom/zys123444444-dotcom.github.io/releases/download/v2.4.340/hongguodong2.4.340.nro.gz",
+    "https://ghproxy.net/https://github.com/zys123444444-dotcom/zys123444444-dotcom.github.io/releases/download/v2.4.340/hongguodong2.4.340.nro.gz",
+    "https://ghfast.top/https://github.com/zys123444444-dotcom/zys123444444-dotcom.github.io/releases/download/v2.4.340/hongguodong2.4.340.nro.gz",
+    "https://github.com/zys123444444-dotcom/zys123444444-dotcom.github.io/releases/download/v2.4.340/hongguodong2.4.340.nro.gz"
   ],
   "cms_pool_updated": "2026-12-14T10:55:30+08:00"
 }
