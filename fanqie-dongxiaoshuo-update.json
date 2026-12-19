@@ -1,33 +1,31 @@
 {
-  "version": "2.9.877",
-  "url": "https://gh-proxy.com/https://github.com/zys123444444-dotcom/zys123444444-dotcom.github.io/releases/download/fanqie-dongxiaoshuo-v2.9.877/AAA-fq.nro",
+  "version": "2.9.878",
+  "url": "https://gh-proxy.com/https://github.com/zys123444444-dotcom/zys123444444-dotcom.github.io/releases/download/fanqie-dongxiaoshuo-v2.9.878/AAA-fq.nro",
   "notes": [
-    "背景：详情接口（`video_detail` JSON）和官网 `/detail`、`/player` 两个页面都失败，或官网页面解析出 0 集（`vid_list` 变成 `v1_` 不透明标识）时，之前只回落 CMS，没有试站方 App 的目录接口。部分短剧在 CMS 里没有记录时会显示「没有分集」。",
-    "本版在两条分支都加了 `/reading/bookapi/directory/all_items/v/` 目录接口兜底（都排在 CMS 之前）：",
-    "详情接口 + 官网页面都失败 → 试目录接口；",
-    "官网页面解析出 0 集 → 试目录接口。",
-    "目录接口用 v5 签名 + 已注册播放身份，按主机优先级（`api5-normal-sinfonlineb` → `api5-normal-hl` → `api5-normal`）依次尝试；分集 id 必须全是纯数字，任何一条不合法就整批不用（不会把推荐位数据当成分集）；只有成功才写详情缓存，失败照旧回落 CMS，不会留下空集数缓存。",
-    "后台预取行为不变（仍不做目录/CMS 兜底）。详情接口正常可用时行为与 2.9.876 完全一致（不会发目录请求）。",
-    "新增验收开关（默认无文件、行为不变）：`flags/hg-skip-detail-api.txt`（跳过详情接口）、`flags/hg-force-detail-web-fail.txt`（让两个详情页面请求直接失败）。",
-    "静态闸门 G98：目录分集 id 校验/拼接的宿主单测。"
+    "**R-11 音频重载主线程 I/O**：`Error writing audio to device` 的 `ao-reload` 分支改为**先判焦点闸 + 5s 节流**，阴性开关 `flags/hg-audio-reload-off.txt` 的检查移进节流窗内（每 5s 最多一次 SD fopen；失焦/挂起期不碰 SD）。",
+    "**异步 worker 生命周期（G44-A）**：`brls::async` 捕获 `this` 时 worker 本体不得出现 `this->` 或所属类成员引用（同红果冻 CR-20261219-01 族）。修掉 5 处存量违规：主取流 worker（结果改由 `brls::sync` 回调在判活后写成员）、预览升级 worker、阅读批量下载、搜索翻页、更新下载。",
+    "**G101 音频错误策略闸门**：静态断言 ao-reload 策略（识别错误串 / 5s 节流 / 阴性开关 / 异步命令 / 留痕 / artifact 串）+ R-11 两条 + 事故片段与阴性变异自检。",
+    "**G102 内存水位探针 `logs/hg-mem.txt`**：新增 `hg_memprobe_submit(stage)` 与 probe 线程 `hg_mem_tick()`——svcGetInfo（used/total/heap）+ mallinfo（arena/m_used/m_free）+ 整机 sys0..3，启动/首页/起播阶段打点 + 每 5s `tick:<UI步骤>` 采样，256KB 上限滚动，失焦不采样不写。",
+    "其它：artifact-strings 登记「音频写设备失败」「hg-audio-reload-off.txt」「hg-mem.txt」；G96 版本/ NACP 同步 2.9.878。",
+    "取流/详情/清晰度选档/缓存/播放策略/UI 与 2.9.877 一致；ao-reload 的 5s 节流、阴性开关语义、`command_async(\"ao-reload\")` 不变。"
   ],
-  "md5": "484817e6e6f0e73b3a2679121d4232f9",
-  "size": 30000660,
-  "versionCode": 29877,
+  "md5": "0c07b794ed41a551c6b03ecf6bbdd823",
+  "size": 30135828,
+  "versionCode": 29878,
   "mirrors": [
-    "https://gh-proxy.com/https://github.com/zys123444444-dotcom/zys123444444-dotcom.github.io/releases/download/fanqie-dongxiaoshuo-v2.9.877/AAA-fq.nro",
-    "https://ghproxy.net/https://github.com/zys123444444-dotcom/zys123444444-dotcom.github.io/releases/download/fanqie-dongxiaoshuo-v2.9.877/AAA-fq.nro",
-    "https://ghfast.top/https://github.com/zys123444444-dotcom/zys123444444-dotcom.github.io/releases/download/fanqie-dongxiaoshuo-v2.9.877/AAA-fq.nro",
-    "https://github.com/zys123444444-dotcom/zys123444444-dotcom.github.io/releases/download/fanqie-dongxiaoshuo-v2.9.877/AAA-fq.nro"
+    "https://gh-proxy.com/https://github.com/zys123444444-dotcom/zys123444444-dotcom.github.io/releases/download/fanqie-dongxiaoshuo-v2.9.878/AAA-fq.nro",
+    "https://ghproxy.net/https://github.com/zys123444444-dotcom/zys123444444-dotcom.github.io/releases/download/fanqie-dongxiaoshuo-v2.9.878/AAA-fq.nro",
+    "https://ghfast.top/https://github.com/zys123444444-dotcom/zys123444444-dotcom.github.io/releases/download/fanqie-dongxiaoshuo-v2.9.878/AAA-fq.nro",
+    "https://github.com/zys123444444-dotcom/zys123444444-dotcom.github.io/releases/download/fanqie-dongxiaoshuo-v2.9.878/AAA-fq.nro"
   ],
-  "published": "2026-12-19T17:07:54+08:00",
-  "gz_url": "https://gh-proxy.com/https://github.com/zys123444444-dotcom/zys123444444-dotcom.github.io/releases/download/fanqie-dongxiaoshuo-v2.9.877/AAA-fq.nro.gz",
-  "gz_md5": "50fb7f9ea455cde6d0e3ec29b61030c5",
-  "gz_size": 14351301,
+  "published": "2026-12-20T01:46:55+08:00",
+  "gz_url": "https://gh-proxy.com/https://github.com/zys123444444-dotcom/zys123444444-dotcom.github.io/releases/download/fanqie-dongxiaoshuo-v2.9.878/AAA-fq.nro.gz",
+  "gz_md5": "edf94cc0daf205602ad4c70f56df9d08",
+  "gz_size": 14365927,
   "gz_mirrors": [
-    "https://gh-proxy.com/https://github.com/zys123444444-dotcom/zys123444444-dotcom.github.io/releases/download/fanqie-dongxiaoshuo-v2.9.877/AAA-fq.nro.gz",
-    "https://ghproxy.net/https://github.com/zys123444444-dotcom/zys123444444-dotcom.github.io/releases/download/fanqie-dongxiaoshuo-v2.9.877/AAA-fq.nro.gz",
-    "https://ghfast.top/https://github.com/zys123444444-dotcom/zys123444444-dotcom.github.io/releases/download/fanqie-dongxiaoshuo-v2.9.877/AAA-fq.nro.gz",
-    "https://github.com/zys123444444-dotcom/zys123444444-dotcom.github.io/releases/download/fanqie-dongxiaoshuo-v2.9.877/AAA-fq.nro.gz"
+    "https://gh-proxy.com/https://github.com/zys123444444-dotcom/zys123444444-dotcom.github.io/releases/download/fanqie-dongxiaoshuo-v2.9.878/AAA-fq.nro.gz",
+    "https://ghproxy.net/https://github.com/zys123444444-dotcom/zys123444444-dotcom.github.io/releases/download/fanqie-dongxiaoshuo-v2.9.878/AAA-fq.nro.gz",
+    "https://ghfast.top/https://github.com/zys123444444-dotcom/zys123444444-dotcom.github.io/releases/download/fanqie-dongxiaoshuo-v2.9.878/AAA-fq.nro.gz",
+    "https://github.com/zys123444444-dotcom/zys123444444-dotcom.github.io/releases/download/fanqie-dongxiaoshuo-v2.9.878/AAA-fq.nro.gz"
   ]
 }
