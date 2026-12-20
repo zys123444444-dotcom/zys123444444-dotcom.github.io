@@ -1,35 +1,38 @@
 {
-  "version": "2.4.340",
-  "versionCode": 24340,
-  "size": 28684917,
-  "md5": "a68f7768d36781bbbc70b3cd8ae424e5",
+  "version": "2.4.346",
+  "versionCode": 24346,
+  "size": 28754549,
+  "md5": "19f575de2f930e96ca2d2be44c06fd11",
   "notes": [
-    "**线程生命周期（2.4.339，P0）**：清除源码中残留的 3 处线程 detach ——",
-    "分类搜索后台建索引线程 `std::thread(...).detach()`（Switch 上 `pthread_detach` 返回 ENOSYS，`std::thread::detach()` 会抛 `std::system_error` 导致 terminate）改为堆对象、不 detach；",
-    "封面 lane 的 `pthread_detach(th)` 去掉（线程常驻整个进程，返回值原本被忽略）；",
-    "网络 worker 的 `g_qthread.detach()` 改为堆对象，退出时有界等待后 `join()`。",
-    "**音频恢复（2.4.339）**：播放中 mpv 报 `Error writing audio to device`（audren 瞬时欠载/设备重配）时，自动执行 `ao-reload` 重初始化音频输出，5s 节流；日志「[hg] 音频写设备失败 → 重初始化音频输出（ao-reload）」+ trace `audio: ao-reload`。可用 `flags/hg-audio-reload-off.txt` 关闭（阴性开关，默认无文件行为不变）。",
-    "**音频恢复的主线程安全（2.4.340，R-11）**：ao-reload 的日志回调在主线程运行；把阴性开关 `flags/hg-audio-reload-off.txt` 的读取移进 5s 节流窗内，并加焦点闸（失焦/挂起期不碰 SD），错误连发时最多每 5s 一次文件检查。",
-    "**闸门（工程侧）**：新增 G99（禁止 `std::thread::detach()`/`pthread_detach`）、G100（退出路径有界：3s guard + 网络/封面/curl 有界等待 + join）、G101（音频错误策略：5s 节流/可关异步 ao-reload + 焦点闸），均含真事故片段与阳/阴自检。",
-    "取流路由/播放解码（视频/音频）/UI/签名算法均未改。",
-    "`flags/hg-audio-reload-off.txt`：关闭音频 ao-reload 自愈（对照用）。",
-    "静态：port-gates 全绿（含 G96 NACP=2.4.340、G99/G100/G101）；verify-receipt `2.4.340 / strings_ok=true`。",
-    "真机：dev-preflight --full ALL GREEN；部署 sha 对齐；启动冒烟 PASS；play-smoke PASS（首帧 1622ms / 失败 0）；H1 失焦回归 17/17 PASS（播放中 HOME 挂起→恢复→退出干净）；10 分钟 HEVC 硬解竖屏长播 PASS；A/B（2.4.340 vs 2.4.338，search 入口 / 灵葫 ep3，5+5+2）**improved**。",
-    "未验证：ao-reload 真机触发（本轮日志 0 次 `Error writing audio to device`）、自然休眠→唤醒（需物理唤醒）、分类搜索分支真机不崩（静态 G99 绿 + ELF detach 调用点 0）。"
+    "**设备指纹池轮换 + UA/签名透传 + 轮换清失败态（2.4.346）**：`hg_devid` 增加 6 档 Android 机型指纹（身份↔指纹成对，`fp=` 落身份文件）；新身份注册成功提交时切换下一档指纹并透传到注册/播放/签名 UA 与设备字段；轮换时清空 URL 缓存、路径偏好、组合降级与域名冷却（`ev=id.rotate.stat cache_cleared=1`）。开关 `flags/hg-fp-rotate-off.txt`（只关指纹轮换）。取流端点顺序（`video_tab` + player 签名前置）不变。",
+    "**冻结定位 UDP 黑匣子（2.4.343/344/345）**：看门狗 250ms 心跳把「16 槽阶段环 + 子系统计数 + 内存（svcGetInfo/mallinfo）+ 离屏 VO 队列/交换链/纹理/显存资源池探针 + 集号/命中」经 UDP 发给手机（`flags/hg-udp.txt`=手机IP:PORT，默认无文件不发）。2.4.344 修退出窗口：`g_hg_exiting` 后停发/停写 hang；2.4.345 把 GPU 队列/交换链 acquire/present/纹理数/SystemResourceSize 计入黑匣子（只读，零行为变化）。",
+    "**R-12 内存归因探针（2.4.342）**：换集边界 `ep:load` / `ep:close` 内存采样；arena 每 5 分钟增长 ≥8MB 且 m_used ≥2MB 时只读 trace `mem:growing`；分析器主指标改 arena/m_used 趋势。",
+    "**P1 稳定性加固（2.4.341）**：GPU 队列 4 处无超时 `waitIdle` 改为有界排空（重建 50ms / 退出 200ms，超时降级并留 trace）；ao-reload 判定抽纯函数（G101/G105）；看门狗每 30s 采样内存曲线（失焦/挂起不采样）。",
+    "**工程闸门**：新增 G105（音频策略单测）、G106（黑匣子/UDP recorder）、G108（GPU/交换链/显存探针）、G110（冻结判读双心跳）、G111（指纹轮换/UA 透传/清失败态），均含阳性+阴性自检与事故片段。",
+    "取流端点顺序（`video_tab` + player 签名前置）、4MB head cache/预打开/切集预取、播放/渲染/解码/UI/签名算法、退出策略与系统层。",
+    "`flags/hg-fp-rotate-off.txt`：关闭设备指纹轮换（身份照常轮换）。",
+    "`flags/hg-force-id-rotate.txt`：下一次取流前排队一次身份轮换（验收用，读完即删）。",
+    "`flags/hg-udp.txt`：UDP 黑匣子目标（`手机IP:PORT`）。",
+    "既有：`flags/hg-audio-reload-off.txt` 等不变。",
+    "静态：`port-gates` 全绿（含 G111；63 PASS / 0 FAIL）；`verify-receipt` → `2.4.346 / sha256=398f9f9db2f63deffeaec84760fd1cbcbca81b307ab2c827d4fbf80ae482b048 / strings_ok=true / 382 串`。",
+    "真机：部署 sha 对齐；`dev-preflight --full` ALL GREEN；play-smoke PASS（`video_tab(player)` 交付 1920x1080）；轮换阳性（`idx=1/6 Xiaomi 24117RK2CC` + 清失败态 + 取流成功）与阴性（`hg-fp-rotate-off` 身份换、指纹保持）均 PASS；H1 失焦/挂起 17/17 PASS。",
+    "30min 长播（cache 默认，UDP 47999 黑匣子）：`minutes-reached`、58 次体检全 `status_ok`、无绿条/无停滞、`exit_checks` 全 true（closed/clean/guard/crash/hang 全干净）；`arena` 首3→末3 中位 +34MB（R-12 已知趋势，非崩溃）。",
+    "首帧 A/B（2.4.346 vs 2.4.340，search 入口 / 灵葫仙缘第 3 集，暖态+同片源归一，5+5+2）：**no-regression**（CDN2 中位 975→981 ms，×1.006，p=0.3737；漂移对照 991→969 ms，×0.978）；两侧 28 样本全部 `head_warm=true / ep=3 / 同指纹`。",
+    "未验证：长播主机级冻结根因未定案（黑匣子只提供定位数据）；arena 增长趋势阈值未修；自然休眠→唤醒（需物理唤醒）；UDP 黑匣子对冻结点捕获的现场样本尚未出现（本轮 0 次冻结）。"
   ],
-  "url": "https://gh-proxy.com/https://github.com/zys123444444-dotcom/zys123444444-dotcom.github.io/releases/download/v2.4.340/hongguodong2.4.340.nro",
+  "url": "https://gh-proxy.com/https://github.com/zys123444444-dotcom/zys123444444-dotcom.github.io/releases/download/v2.4.346/hongguodong2.4.346.nro",
   "mirrors": [
-    "https://gh-proxy.com/https://github.com/zys123444444-dotcom/zys123444444-dotcom.github.io/releases/download/v2.4.340/hongguodong2.4.340.nro",
-    "https://ghproxy.net/https://github.com/zys123444444-dotcom/zys123444444-dotcom.github.io/releases/download/v2.4.340/hongguodong2.4.340.nro",
-    "https://ghfast.top/https://github.com/zys123444444-dotcom/zys123444444-dotcom.github.io/releases/download/v2.4.340/hongguodong2.4.340.nro",
-    "https://github.com/zys123444444-dotcom/zys123444444-dotcom.github.io/releases/download/v2.4.340/hongguodong2.4.340.nro"
+    "https://gh-proxy.com/https://github.com/zys123444444-dotcom/zys123444444-dotcom.github.io/releases/download/v2.4.346/hongguodong2.4.346.nro",
+    "https://ghproxy.net/https://github.com/zys123444444-dotcom/zys123444444-dotcom.github.io/releases/download/v2.4.346/hongguodong2.4.346.nro",
+    "https://ghfast.top/https://github.com/zys123444444-dotcom/zys123444444-dotcom.github.io/releases/download/v2.4.346/hongguodong2.4.346.nro",
+    "https://github.com/zys123444444-dotcom/zys123444444-dotcom.github.io/releases/download/v2.4.346/hongguodong2.4.346.nro"
   ],
   "notice": {
     "lines": [
       "红果冻 NRO 2.4.91：分类页黑方块/页签十字键/下载确认框/计数口径 已修"
     ]
   },
-  "published": "2026-12-19T20:22:27+08:00",
+  "published": "2026-12-20T11:25:00+08:00",
   "strategy": {
     "version": 1,
     "vt_sign_v2": 1,
@@ -88,14 +91,14 @@
       }
     ]
   },
-  "gz_url": "https://gh-proxy.com/https://github.com/zys123444444-dotcom/zys123444444-dotcom.github.io/releases/download/v2.4.340/hongguodong2.4.340.nro.gz",
-  "gz_md5": "1826e22e0d885d52067cd9b5ae986486",
-  "gz_size": 13676735,
+  "gz_url": "https://gh-proxy.com/https://github.com/zys123444444-dotcom/zys123444444-dotcom.github.io/releases/download/v2.4.346/hongguodong2.4.346.nro.gz",
+  "gz_md5": "f8414c99375c4174f8aeb916467685be",
+  "gz_size": 13687297,
   "gz_mirrors": [
-    "https://gh-proxy.com/https://github.com/zys123444444-dotcom/zys123444444-dotcom.github.io/releases/download/v2.4.340/hongguodong2.4.340.nro.gz",
-    "https://ghproxy.net/https://github.com/zys123444444-dotcom/zys123444444-dotcom.github.io/releases/download/v2.4.340/hongguodong2.4.340.nro.gz",
-    "https://ghfast.top/https://github.com/zys123444444-dotcom/zys123444444-dotcom.github.io/releases/download/v2.4.340/hongguodong2.4.340.nro.gz",
-    "https://github.com/zys123444444-dotcom/zys123444444-dotcom.github.io/releases/download/v2.4.340/hongguodong2.4.340.nro.gz"
+    "https://gh-proxy.com/https://github.com/zys123444444-dotcom/zys123444444-dotcom.github.io/releases/download/v2.4.346/hongguodong2.4.346.nro.gz",
+    "https://ghproxy.net/https://github.com/zys123444444-dotcom/zys123444444-dotcom.github.io/releases/download/v2.4.346/hongguodong2.4.346.nro.gz",
+    "https://ghfast.top/https://github.com/zys123444444-dotcom/zys123444444-dotcom.github.io/releases/download/v2.4.346/hongguodong2.4.346.nro.gz",
+    "https://github.com/zys123444444-dotcom/zys123444444-dotcom.github.io/releases/download/v2.4.346/hongguodong2.4.346.nro.gz"
   ],
   "cms_pool_updated": "2026-12-14T10:55:30+08:00"
 }
