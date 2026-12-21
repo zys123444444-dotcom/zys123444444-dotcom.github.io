@@ -1,33 +1,36 @@
 {
-  "version": "2.4.357",
-  "versionCode": 24357,
+  "version": "2.4.358",
+  "versionCode": 24358,
   "size": 28758645,
-  "md5": "10d715250cdb26bc65bc9d0cadf97fc5",
+  "md5": "8b594ca7e892f9426ba3a13d4ac8caab",
   "notes": [
-    "**arena 归因探针补全（2.4.356，只读）**：`mpv:loadfile` / `mpv:stop` 两条内存打点从 `MPVCore::setUrl()/stop()` 移到 `MPVCore::_command_async()`（`command_async` 的唯一出口，按 `commands[0]` 分发）—— 上一版这两条探针在 dec 主路径（直调 `command_async(\"loadfile\")` / `hg_stop_mpv`）触发 0 次；2.4.356 真机 2 轮 5min soak 触发 `mpv:loadfile` 4/9、`mpv:stop` 4/9，其余 mpv 事件探针计数不变。",
-    "**大块隔离池调优（2.4.357）**：池 192→160MB（按 4 轮实测峰值 138–140MB 留 ~20MB 余量）；arena 基线 212–213 → 181/180MB；两轮 soak `bigpool_fail=0`、peak 138/141、arena 180→180 trend 0MB。阈值 64KB、`g_armed` 阴性开关语义、池满退回 newlib 的行为不变。",
-    "**工装（不在 App 内）**：`release-guard.sh` 心跳子 shell 清理改为 `trap -` + `kill -9`（修 G44 偶发 120s 超时）；G44 加静态断言；新增 `re-hongguo/tools/bigpool-observe.py` 大块池长期观测。",
-    "取流端点顺序与签名、4MB 头部缓存/下集预取策略、播放/渲染/解码策略、音频策略、系统层；大块池阈值 64KB 与池满退回 newlib 语义不变。",
-    "`flags/hg-bigpool-off.txt`：关闭大块隔离池（阴性对照，回到 2.4.353 行为）。",
-    "既有：`flags/hg-no-preopen.txt`、`flags/hg-udp.txt`、`flags/hg-fp-rotate-off.txt` 等不变。",
-    "静态：`rebuild-su.sh` rc=0；`port-gates` 全绿（G102 阳性 1 + 阴性 16、G44）；`verify-receipt` → `2.4.357 / sha256=604e2cc2c4217f48843ca524864dbf399e8e5da115562568eb2f986cf0070fa6 / strings_ok=true`（418 串）。",
-    "真机：2.4.356 与 2.4.357 各 2 轮 5min cache=no + auto-next soak PASS（exit_checks 全 true、crash 158 不增、guard 3130B、`[ui-slow]` 0 行）；2.4.356 `mpv:loadfile` 4/9、`mpv:stop` 4/9；2.4.357 `bigpool_reserved=160`、`bigpool_fail=0`、peak 138/141、arena 180→180 trend 0MB；device-accept `2.4.357` pass=true（9 pass + 3 blocked：danmaku-autonext / outbox / freeze-root-cause）。",
-    "报告：`re-hongguo/docs/2.4.356-验证-mpv探针迁command_async与G44超时修复-20261221.{md,pdf,docx}`、`re-hongguo/docs/2.4.357-验证-大块池160MB调优与bigpool长期观测-20261221.{md,pdf,docx}`。",
-    "未验/跳过：`danmaku-autonext`、`outbox`、主机级冻结根因（沿用 blocked）；2.4.357 未重跑阴性开关轮（`g_armed` 未动）。"
+    "**封面贴图不再进全局 TextureCache**（`source/hg_image.hpp`）：贴图归 Image 所有（`freeTexture=true`），Image 析构/`clear()` 即 `nvgDeleteImage`，图像池空片立刻可复用；原本 covers 在 TextureCache（容量 200）里长期驻留，浏览越多常驻越高。",
+    "**换图不再误删共享占位图**：新增 `cover_apply_tex()` —— 旧纹理是自有封面才由 `innerSetImage` 删除；旧纹理是共享占位图（`freeTexture=false`）时先不删旧、换上新图后再标自有。attach 提交时不再把 `freeTexture` 置 true（那会让封面到达/卡片析构把其他卡片还在用的占位图删掉）。",
+    "**卡片复用**（`source/wl_video_card.cpp` `BaseVideoCard::prepareForReuse`）：先删旧封面贴图，再挂只解码一次的共享占位图（`freeTexture=false`）。",
+    "**内存命中不再在 UI 线程解码**：封面字节命中改为走 worker 解码上传（去掉 `cover_set_texture` 主线程全尺寸解码）；worker 解码 320→256。",
+    "工装：`tools/artifact-strings.txt` 移除已删日志串 `[cover-hit] tag=`（verify-receipt 首跑红→删后 417 串通过）。",
+    "首页/详情/播放路由、取流与签名、mpv 解码策略、音频策略、退出闸门、大块池（160MB）、既有 flags 语义。",
+    "静态：`rebuild-su.sh` rc=0；port-gates 全绿（PG_RC=0）；`verify-receipt` → `2.4.358 / sha256=edca3e1ebe863990b97d8a1876fd42754078b9759b6df4d107309d1c74f6db77 / strings_ok=true`（417 串）。",
+    "真机 A/B（同驱动：开 10 次详情 + 45 次翻页，UDP 黑匣子 `gpx.tex`）：2.4.357 tex_max **202**（home 29 → detail10 95 → scroll 202 平台）；2.4.358 tex_max **40**（home 25 → detail 39 → scroll 39）；两版详情 10/10 打开，封面显示正常（详情/首页截图）。",
+    "启动冒烟：PASS（expect_ver=2.4.358，trace mtime 本轮）。",
+    "5min soak：见 docs/evidence-2.4.358.md。",
+    "验收记录：`re-hongguo/evidence/device-accept/latest-hgd.json`（见 docs/evidence-2.4.358.md）。",
+    "未验/跳过：danmaku-autonext、outbox、主机级冻结根因（沿用 blocked）；长播 >30min / 高码率未测。",
+    "本次只改封面贴图所有权与解码路径；未改封面内存字节缓存（8MB）与下载链路。"
   ],
-  "url": "https://gh-proxy.com/https://github.com/zys123444444-dotcom/zys123444444-dotcom.github.io/releases/download/v2.4.357/hongguodong2.4.357.nro",
+  "url": "https://gh-proxy.com/https://github.com/zys123444444-dotcom/zys123444444-dotcom.github.io/releases/download/v2.4.358/hongguodong2.4.358.nro",
   "mirrors": [
-    "https://gh-proxy.com/https://github.com/zys123444444-dotcom/zys123444444-dotcom.github.io/releases/download/v2.4.357/hongguodong2.4.357.nro",
-    "https://ghproxy.net/https://github.com/zys123444444-dotcom/zys123444444-dotcom.github.io/releases/download/v2.4.357/hongguodong2.4.357.nro",
-    "https://ghfast.top/https://github.com/zys123444444-dotcom/zys123444444-dotcom.github.io/releases/download/v2.4.357/hongguodong2.4.357.nro",
-    "https://github.com/zys123444444-dotcom/zys123444444-dotcom.github.io/releases/download/v2.4.357/hongguodong2.4.357.nro"
+    "https://gh-proxy.com/https://github.com/zys123444444-dotcom/zys123444444-dotcom.github.io/releases/download/v2.4.358/hongguodong2.4.358.nro",
+    "https://ghproxy.net/https://github.com/zys123444444-dotcom/zys123444444-dotcom.github.io/releases/download/v2.4.358/hongguodong2.4.358.nro",
+    "https://ghfast.top/https://github.com/zys123444444-dotcom/zys123444444-dotcom.github.io/releases/download/v2.4.358/hongguodong2.4.358.nro",
+    "https://github.com/zys123444444-dotcom/zys123444444-dotcom.github.io/releases/download/v2.4.358/hongguodong2.4.358.nro"
   ],
   "notice": {
     "lines": [
       "红果冻 NRO 2.4.91：分类页黑方块/页签十字键/下载确认框/计数口径 已修"
     ]
   },
-  "published": "2026-12-21T12:56:10+08:00",
+  "published": "2026-12-22T05:02:01+08:00",
   "strategy": {
     "version": 1,
     "vt_sign_v2": 1,
@@ -86,14 +89,14 @@
       }
     ]
   },
-  "gz_url": "https://gh-proxy.com/https://github.com/zys123444444-dotcom/zys123444444-dotcom.github.io/releases/download/v2.4.357/hongguodong2.4.357.nro.gz",
-  "gz_md5": "6334d4cc613f0b32cb1eb77b8de36c98",
-  "gz_size": 13714855,
+  "gz_url": "https://gh-proxy.com/https://github.com/zys123444444-dotcom/zys123444444-dotcom.github.io/releases/download/v2.4.358/hongguodong2.4.358.nro.gz",
+  "gz_md5": "6b66fcb073a4529098479ae388bb5c17",
+  "gz_size": 13716852,
   "gz_mirrors": [
-    "https://gh-proxy.com/https://github.com/zys123444444-dotcom/zys123444444-dotcom.github.io/releases/download/v2.4.357/hongguodong2.4.357.nro.gz",
-    "https://ghproxy.net/https://github.com/zys123444444-dotcom/zys123444444-dotcom.github.io/releases/download/v2.4.357/hongguodong2.4.357.nro.gz",
-    "https://ghfast.top/https://github.com/zys123444444-dotcom/zys123444444-dotcom.github.io/releases/download/v2.4.357/hongguodong2.4.357.nro.gz",
-    "https://github.com/zys123444444-dotcom/zys123444444-dotcom.github.io/releases/download/v2.4.357/hongguodong2.4.357.nro.gz"
+    "https://gh-proxy.com/https://github.com/zys123444444-dotcom/zys123444444-dotcom.github.io/releases/download/v2.4.358/hongguodong2.4.358.nro.gz",
+    "https://ghproxy.net/https://github.com/zys123444444-dotcom/zys123444444-dotcom.github.io/releases/download/v2.4.358/hongguodong2.4.358.nro.gz",
+    "https://ghfast.top/https://github.com/zys123444444-dotcom/zys123444444-dotcom.github.io/releases/download/v2.4.358/hongguodong2.4.358.nro.gz",
+    "https://github.com/zys123444444-dotcom/zys123444444-dotcom.github.io/releases/download/v2.4.358/hongguodong2.4.358.nro.gz"
   ],
   "cms_pool_updated": "2026-12-14T10:55:30+08:00"
 }
