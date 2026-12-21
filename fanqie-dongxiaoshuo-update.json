@@ -1,37 +1,33 @@
 {
-  "version": "2.9.887",
-  "url": "https://gh-proxy.com/https://github.com/zys123444444-dotcom/zys123444444-dotcom.github.io/releases/download/fanqie-dongxiaoshuo-v2.9.887/AAA-fq.nro",
+  "version": "2.9.888",
+  "url": "https://gh-proxy.com/https://github.com/zys123444444-dotcom/zys123444444-dotcom.github.io/releases/download/fanqie-dongxiaoshuo-v2.9.888/AAA-fq.nro",
   "notes": [
-    "浏览多个页签后内存常驻偏高（2.9.886 发版链实测 bigpool 常驻约 261MB、起播峰值 272/288MB）：",
-    "上游返回超大封面（实测一张 4.99MB）时，兜底会连试 8 个变体各整段下载，占网约 23 秒导致页签加载假性变慢。",
-    "带上一段播放残留开启新一轮时可能落一条 `present=-1` 的伪首帧记录，使首帧门误判。",
-    "封面内存缓存统一走 `cover_cache_put_locked()`：8MB 预算对所有写入路径生效（超预算清空、单张超预算不缓存）；",
-    "封面贴图常驻治理：封面贴图不再进全局 TextureCache（贴图归 Image，视图释放即删除，deko3d 图像池",
-    "网络层新增响应字节上限（fq 请求写回调超限立刻中止、不重试）；封面兜底按缓冲上限（512KB / 大图 2MB）传上限，",
-    "`dec` 模式的新一轮起播也要求本轮流已解出首个样本（t5>0）才算首帧；首帧门对带 `present` 字段但值为负的行",
-    "播放 / 听书 / 首页 / 详情路由与交互不变；设置项与本地数据格式不变；上游接口/签名/账号身份不变。",
-    "正常封面（≤512KB，大图 ≤2MB）完整下载、显示不变；非封面请求上限为 0（与上一版逐字节相同）。",
-    "普通（无残留）首帧测量口径不变；首帧门阈值 1200ms 与 present_overhead 判据不变。",
-    "未跑 5min soak；本轮真机覆盖页签矩阵 + 首帧门 + 部署冒烟。",
-    "若上游封面持续超上限，将显示占位图并在 trace 留 `overrun=1`（不再浪费流量重试 8 个变体）。"
+    "**共享占位图保护**（`source/hg_image.hpp`）：新增 `cover_apply_tex` —— 旧纹理是自有封面（`freeTexture=true`）才由 `innerSetImage` 删除；旧纹理是共享占位图（`freeTexture=false`，TextureCache 管）时先以 `freeTexture=false` 换图（不删旧），再把新纹理标为自有；非自有分支打 trace `cover: keep placeholder (shared)`。",
+    "**attach 提交时不再把 `freeTexture` 置 true**：2.9.887 的写法会让封面到达/卡片提前析构时把其他卡片还在用的共享占位图删掉。",
+    "**卡片复用**（`source/wl_video_card.cpp` `prepareForReuse`）：只删自有旧贴图（`getFreeTexture()` 守卫），再挂共享占位图（`freeTexture=false`）。",
+    "**工装**：G114（`tools/gate-cover-memory.py`）新增 4 条断言 + 1 条 trace 断言 + 对应阴性；selftest 阳性 1 + 阴性 14。",
+    "2.9.887 的 8MB 封面字节缓存统一入口、封面下载上限、伪首帧判据、贴图归 Image/解码 256/worker 路径不动；首页/页签/详情/播放/取流/签名/数据格式不变；2.9.887 已发布产物未动。",
+    "静态：`chain-verify.sh 2.9.888` preflight/build/snapshot rc=0；port-gates 全绿；`verify-receipt` → `2.9.888 / sha256=a08d58661452824b6896ee693f8309bd66f0e62c34fc0472f38d3d8efe1b74b0 / strings_ok=true`；快照 `2.9.888-210716.tar.gz`。",
+    "真机（锁 番茄冻-2.9.888）：设备槽位 sha==回执；启动冒烟 PASS；`release-fq --only app` app 阶段 312s（含 rightcard 2.9.888 pass）；6 页签矩阵 PASS（小说 60→72 / 听书 60→108 / 短剧 192→240）；`hg-boot-trace.txt` 出现 `cover: keep placeholder (shared)` 766 次；详情 7241012597783268363 打开正常（n=1461）。",
+    "未验：cap（>4.99MB 封面 → `overrun=1`）两次尝试未复现（blocked）；5min soak 未跑；release-fq 的 ff/accept/precheck/release 阶段待续跑（app 阶段已完成并绑定 sha a08d5866）。"
   ],
-  "md5": "9ee3042fe0626ec49a184c64558a6076",
+  "md5": "6704acb1eaf71cdbf88d3f297f177635",
   "size": 30160008,
-  "versionCode": 29887,
+  "versionCode": 29888,
   "mirrors": [
-    "https://gh-proxy.com/https://github.com/zys123444444-dotcom/zys123444444-dotcom.github.io/releases/download/fanqie-dongxiaoshuo-v2.9.887/AAA-fq.nro",
-    "https://ghproxy.net/https://github.com/zys123444444-dotcom/zys123444444-dotcom.github.io/releases/download/fanqie-dongxiaoshuo-v2.9.887/AAA-fq.nro",
-    "https://ghfast.top/https://github.com/zys123444444-dotcom/zys123444444-dotcom.github.io/releases/download/fanqie-dongxiaoshuo-v2.9.887/AAA-fq.nro",
-    "https://github.com/zys123444444-dotcom/zys123444444-dotcom.github.io/releases/download/fanqie-dongxiaoshuo-v2.9.887/AAA-fq.nro"
+    "https://gh-proxy.com/https://github.com/zys123444444-dotcom/zys123444444-dotcom.github.io/releases/download/fanqie-dongxiaoshuo-v2.9.888/AAA-fq.nro",
+    "https://ghproxy.net/https://github.com/zys123444444-dotcom/zys123444444-dotcom.github.io/releases/download/fanqie-dongxiaoshuo-v2.9.888/AAA-fq.nro",
+    "https://ghfast.top/https://github.com/zys123444444-dotcom/zys123444444-dotcom.github.io/releases/download/fanqie-dongxiaoshuo-v2.9.888/AAA-fq.nro",
+    "https://github.com/zys123444444-dotcom/zys123444444-dotcom.github.io/releases/download/fanqie-dongxiaoshuo-v2.9.888/AAA-fq.nro"
   ],
-  "published": "2026-12-22T03:34:46+08:00",
-  "gz_url": "https://gh-proxy.com/https://github.com/zys123444444-dotcom/zys123444444-dotcom.github.io/releases/download/fanqie-dongxiaoshuo-v2.9.887/AAA-fq.nro.gz",
-  "gz_md5": "bfbbc380450ef4a93509597be351340f",
-  "gz_size": 14387753,
+  "published": "2026-12-22T06:00:15+08:00",
+  "gz_url": "https://gh-proxy.com/https://github.com/zys123444444-dotcom/zys123444444-dotcom.github.io/releases/download/fanqie-dongxiaoshuo-v2.9.888/AAA-fq.nro.gz",
+  "gz_md5": "e2c079cb893027661f9a64e8030ad062",
+  "gz_size": 14386865,
   "gz_mirrors": [
-    "https://gh-proxy.com/https://github.com/zys123444444-dotcom/zys123444444-dotcom.github.io/releases/download/fanqie-dongxiaoshuo-v2.9.887/AAA-fq.nro.gz",
-    "https://ghproxy.net/https://github.com/zys123444444-dotcom/zys123444444-dotcom.github.io/releases/download/fanqie-dongxiaoshuo-v2.9.887/AAA-fq.nro.gz",
-    "https://ghfast.top/https://github.com/zys123444444-dotcom/zys123444444-dotcom.github.io/releases/download/fanqie-dongxiaoshuo-v2.9.887/AAA-fq.nro.gz",
-    "https://github.com/zys123444444-dotcom/zys123444444-dotcom.github.io/releases/download/fanqie-dongxiaoshuo-v2.9.887/AAA-fq.nro.gz"
+    "https://gh-proxy.com/https://github.com/zys123444444-dotcom/zys123444444-dotcom.github.io/releases/download/fanqie-dongxiaoshuo-v2.9.888/AAA-fq.nro.gz",
+    "https://ghproxy.net/https://github.com/zys123444444-dotcom/zys123444444-dotcom.github.io/releases/download/fanqie-dongxiaoshuo-v2.9.888/AAA-fq.nro.gz",
+    "https://ghfast.top/https://github.com/zys123444444-dotcom/zys123444444-dotcom.github.io/releases/download/fanqie-dongxiaoshuo-v2.9.888/AAA-fq.nro.gz",
+    "https://github.com/zys123444444-dotcom/zys123444444-dotcom.github.io/releases/download/fanqie-dongxiaoshuo-v2.9.888/AAA-fq.nro.gz"
   ]
 }
