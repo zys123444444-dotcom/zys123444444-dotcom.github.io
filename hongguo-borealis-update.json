@@ -1,36 +1,33 @@
 {
-  "version": "2.4.358",
-  "versionCode": 24358,
-  "size": 28758645,
-  "md5": "8b594ca7e892f9426ba3a13d4ac8caab",
+  "version": "2.4.360",
+  "versionCode": 24360,
+  "size": 28762741,
+  "md5": "e1f45771efa10a019bc4301555aecf70",
   "notes": [
-    "**封面贴图不再进全局 TextureCache**（`source/hg_image.hpp`）：贴图归 Image 所有（`freeTexture=true`），Image 析构/`clear()` 即 `nvgDeleteImage`，图像池空片立刻可复用；原本 covers 在 TextureCache（容量 200）里长期驻留，浏览越多常驻越高。",
-    "**换图不再误删共享占位图**：新增 `cover_apply_tex()` —— 旧纹理是自有封面才由 `innerSetImage` 删除；旧纹理是共享占位图（`freeTexture=false`）时先不删旧、换上新图后再标自有。attach 提交时不再把 `freeTexture` 置 true（那会让封面到达/卡片析构把其他卡片还在用的占位图删掉）。",
-    "**卡片复用**（`source/wl_video_card.cpp` `BaseVideoCard::prepareForReuse`）：先删旧封面贴图，再挂只解码一次的共享占位图（`freeTexture=false`）。",
-    "**内存命中不再在 UI 线程解码**：封面字节命中改为走 worker 解码上传（去掉 `cover_set_texture` 主线程全尺寸解码）；worker 解码 320→256。",
-    "工装：`tools/artifact-strings.txt` 移除已删日志串 `[cover-hit] tag=`（verify-receipt 首跑红→删后 417 串通过）。",
-    "首页/详情/播放路由、取流与签名、mpv 解码策略、音频策略、退出闸门、大块池（160MB）、既有 flags 语义。",
-    "静态：`rebuild-su.sh` rc=0；port-gates 全绿（PG_RC=0）；`verify-receipt` → `2.4.358 / sha256=edca3e1ebe863990b97d8a1876fd42754078b9759b6df4d107309d1c74f6db77 / strings_ok=true`（417 串）。",
-    "真机 A/B（同驱动：开 10 次详情 + 45 次翻页，UDP 黑匣子 `gpx.tex`）：2.4.357 tex_max **202**（home 29 → detail10 95 → scroll 202 平台）；2.4.358 tex_max **40**（home 25 → detail 39 → scroll 39）；两版详情 10/10 打开，封面显示正常（详情/首页截图）。",
-    "启动冒烟：PASS（expect_ver=2.4.358，trace mtime 本轮）。",
-    "5min soak：见 docs/evidence-2.4.358.md。",
-    "验收记录：`re-hongguo/evidence/device-accept/latest-hgd.json`（见 docs/evidence-2.4.358.md）。",
-    "未验/跳过：danmaku-autonext、outbox、主机级冻结根因（沿用 blocked）；长播 >30min / 高码率未测。",
-    "本次只改封面贴图所有权与解码路径；未改封面内存字节缓存（8MB）与下载链路。"
+    "**Applet 退出后 hbl 无法卸载/重载 NRO（Atmosphere fatal 0xffe / 0x355B）**（`source/hg_hang_guard.cpp`、`source/hg_hang_guard.h`、`source/main.cpp`）：看门狗/退出兜底两条线程用 libnx `threadCreate()` 建在静态 .bss 栈上，退出时未 `threadClose()`，libnx stack_mirror 存活导致 hbl `loadNro()` 卸载 `.data/.bss` 失败。现退出前 `hg_hang_stop_all()` 停线程并 `threadClose()`；`hg_hang_stop_all()` 同时关闭诊断 UDP socket。",
+    "**退出时自建线程未 join**（`source/hg_image.hpp`、`source/hg_detail_prefetch.cpp/.hpp`、`source/hg_home_activity.cpp`、`source/main.cpp`）：封面 3 条常驻车道、详情预取、最近观看补封面、分类索引一次性线程、网络 worker 在退出路径全部有界 join（分类索引线程改全局 `std::thread` 持有，不再 detach），线程栈 mirror/借用页随 `threadClose` 恢复。",
+    "**常驻 libcurl easy handle/share 未清理导致 `socketExit` 卡住**（`hgcore/hg_fetch.cpp`、`fqcore/fq_net.c`、`source/main.cpp`）：新增 `hg_net_cleanup_all_handles()`（`g_curl`、4 条封面车道、`g_poolFree`、`g_share`）与 `fq_net_cleanup()`（`g_easy`）；退出时在全部网络线程 join 后、`curl_global_cleanup()` 前调用，关闭连接缓存里的 socket。",
+    "**删除实验性 `hg_leakclean`**：启动清理上一个 NRO 的 borrowed 页（141 页）实测 `mirrors=0`（无镜像可 `svcUnmapMemory`）、无效果，已移除文件与调用；`borrowed[startup/exit]` 只保留只读诊断。",
+    "**退出诊断**：`source/hg_thread_track.cpp`（CMake `--wrap=threadCreate/threadClose`）在退出时列出未关闭线程（正常只剩 2 条 .bss 栈线程）；`hg_mem_borrowed_log` 只读记录 borrowed 区。",
+    "**保留 2.4.359 修复**：软件内更新落点 = `argv[0]`（正在运行的 NRO）；Application 自动重启；Applet 不启用 next-load（UPD-09“关掉重开即生效”，走旧 `_exit(0)` 干净退出）。",
+    "静态：`rebuild-su.sh` rc=0；port-gates 全绿；`verify-receipt` → 2.4.360 / sha `d94b781c…` / strings_ok=true。",
+    "真机 Applet（Sphaira 小程序模式）两轮：启动 2.4.360 → 首页 B 连按两次退出 → hbl 下一次 `loadNro` 成功、Sphaira 重新启动、exit-mark 含 `workers joined` / `curl easy handles cleaned` / `curl_global_cleanup 完成` / `threads_open[exit] count=2`、`crash_reports` 162→162 无新增。",
+    "未验/边界：A/B 首帧与发版链见 release 日志；`installer.nro`/增量补丁路径未现场触发；141 页 borrowed 为定制 Sphaira 侧残留，不阻断重载。",
+    "`docs/evidence-2.4.360.md`、`docs/evidence-2.4.359.md`、`evidence/2.4.360/final-run/`、`evidence/2.4.360/`、`logs/build-2.4.360-final.log`。"
   ],
-  "url": "https://gh-proxy.com/https://github.com/zys123444444-dotcom/zys123444444-dotcom.github.io/releases/download/v2.4.358/hongguodong2.4.358.nro",
+  "url": "https://gh-proxy.com/https://github.com/zys123444444-dotcom/zys123444444-dotcom.github.io/releases/download/v2.4.360/hongguodong2.4.360.nro",
   "mirrors": [
-    "https://gh-proxy.com/https://github.com/zys123444444-dotcom/zys123444444-dotcom.github.io/releases/download/v2.4.358/hongguodong2.4.358.nro",
-    "https://ghproxy.net/https://github.com/zys123444444-dotcom/zys123444444-dotcom.github.io/releases/download/v2.4.358/hongguodong2.4.358.nro",
-    "https://ghfast.top/https://github.com/zys123444444-dotcom/zys123444444-dotcom.github.io/releases/download/v2.4.358/hongguodong2.4.358.nro",
-    "https://github.com/zys123444444-dotcom/zys123444444-dotcom.github.io/releases/download/v2.4.358/hongguodong2.4.358.nro"
+    "https://gh-proxy.com/https://github.com/zys123444444-dotcom/zys123444444-dotcom.github.io/releases/download/v2.4.360/hongguodong2.4.360.nro",
+    "https://ghproxy.net/https://github.com/zys123444444-dotcom/zys123444444-dotcom.github.io/releases/download/v2.4.360/hongguodong2.4.360.nro",
+    "https://ghfast.top/https://github.com/zys123444444-dotcom/zys123444444-dotcom.github.io/releases/download/v2.4.360/hongguodong2.4.360.nro",
+    "https://github.com/zys123444444-dotcom/zys123444444-dotcom.github.io/releases/download/v2.4.360/hongguodong2.4.360.nro"
   ],
   "notice": {
     "lines": [
       "红果冻 NRO 2.4.91：分类页黑方块/页签十字键/下载确认框/计数口径 已修"
     ]
   },
-  "published": "2026-12-22T05:02:01+08:00",
+  "published": "2026-12-23T01:30:17+08:00",
   "strategy": {
     "version": 1,
     "vt_sign_v2": 1,
@@ -89,14 +86,14 @@
       }
     ]
   },
-  "gz_url": "https://gh-proxy.com/https://github.com/zys123444444-dotcom/zys123444444-dotcom.github.io/releases/download/v2.4.358/hongguodong2.4.358.nro.gz",
-  "gz_md5": "6b66fcb073a4529098479ae388bb5c17",
-  "gz_size": 13716852,
+  "gz_url": "https://gh-proxy.com/https://github.com/zys123444444-dotcom/zys123444444-dotcom.github.io/releases/download/v2.4.360/hongguodong2.4.360.nro.gz",
+  "gz_md5": "ec9fe2a0b4716f43cff62fcab5b22b08",
+  "gz_size": 13709048,
   "gz_mirrors": [
-    "https://gh-proxy.com/https://github.com/zys123444444-dotcom/zys123444444-dotcom.github.io/releases/download/v2.4.358/hongguodong2.4.358.nro.gz",
-    "https://ghproxy.net/https://github.com/zys123444444-dotcom/zys123444444-dotcom.github.io/releases/download/v2.4.358/hongguodong2.4.358.nro.gz",
-    "https://ghfast.top/https://github.com/zys123444444-dotcom/zys123444444-dotcom.github.io/releases/download/v2.4.358/hongguodong2.4.358.nro.gz",
-    "https://github.com/zys123444444-dotcom/zys123444444-dotcom.github.io/releases/download/v2.4.358/hongguodong2.4.358.nro.gz"
+    "https://gh-proxy.com/https://github.com/zys123444444-dotcom/zys123444444-dotcom.github.io/releases/download/v2.4.360/hongguodong2.4.360.nro.gz",
+    "https://ghproxy.net/https://github.com/zys123444444-dotcom/zys123444444-dotcom.github.io/releases/download/v2.4.360/hongguodong2.4.360.nro.gz",
+    "https://ghfast.top/https://github.com/zys123444444-dotcom/zys123444444-dotcom.github.io/releases/download/v2.4.360/hongguodong2.4.360.nro.gz",
+    "https://github.com/zys123444444-dotcom/zys123444444-dotcom.github.io/releases/download/v2.4.360/hongguodong2.4.360.nro.gz"
   ],
   "cms_pool_updated": "2026-12-14T10:55:30+08:00"
 }
