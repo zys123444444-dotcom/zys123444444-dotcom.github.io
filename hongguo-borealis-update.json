@@ -1,37 +1,32 @@
 {
-  "version": "2.4.361",
-  "versionCode": 24361,
+  "version": "2.4.362",
+  "versionCode": 24362,
   "size": 28762741,
-  "md5": "8fd6df3b1d1077e272ba9771daa72f0b",
+  "md5": "943c1ced1fe752653194280438fa22f1",
   "notes": [
-    "**预取任务临时登记后台**（`source/hg_prefetch.cpp`）：下一集预取跑在 `brls::async` 复用线程上，原来没有后代登记（日志只有 detail 预取线程有），其 API/head cache/预打开被当普通前台请求。现在 `run_job` 用引用计数 RAII 调用 `hg_net_bg_enter()/leave()`，整个任务期间按 BACKGROUND 运行；预取取流、head cache、预打开都受后台优先级约束。",
-    "**预取 head cache 让路**（`hgcore/hg_fetch.cpp`）：`hg_dl_yield_cb` 增加 `hg_net_may_use(BACKGROUND)==0` 检查（播放/前台在用、封面忙、缓冲<6s 或带宽<150KB/s）→ 立即中止本次预取下载，不再抱着全局 `g_sock` 下完 4MB。",
-    "**播放 dec fill 等锁登记前台等待**（`source/hg_dec_stream.cpp`）：`HttpSource::perform_sock()` 在播放源等 `g_sock` 时 `hg_fg_pending_enter()`，拿到锁立刻 `leave`；后台下载在 800ms 内看到前台在等锁就中止。",
-    "**预打开按源区分 / 不再误伤播放**（`source/hg_dec_stream.cpp`）：`HttpSource.preopen/preopenBg` 只对预打开源生效；后台预取发起的预打开在后台优先级不允许/前台有待办/超时 5s 时立即中止（不再 sleep 800ms 后抢锁）；前台取流 worker 的预打开是首帧关键路径，不受后台让路检查影响；预打开被复用为播放源时清 `preopen`。",
-    "**测试钩子**：`flags/hg-prefetch-slow.txt=N`（缺省无行为）每次预取下载写回调睡 Nms，用于确定性复现慢 head cache 独占锁。",
-    "**2.4.360 Applet 退出修复保持不变**（线程 join / curl handle cleanup / .bss 线程 threadClose 均未改）。",
-    "静态：`rebuild-su.sh` rc=0；port-gates 全绿；`verify-receipt` → 2.4.361 / sha256 `1b3fec0711d2d77c…` / strings_ok=true（423 串）。",
-    "真机 2.4.361（Application 模式）：",
-    "正常轮 20s：首帧 506ms，`预取任务进入后台优先`、`后台下载让路`、`下载让路` 出现；`paused-for-cache=no` 全程、`卡顿细节` 0 次、退出 clean。",
-    "慢预取钩子轮（`hg-prefetch-slow.txt=80`，20s）：首帧 545ms；预取 head cache 在播放等锁时被 `下载让路（前台取流等锁 >800ms）` 中止；播放 0→20s 无 `paused-for-cache=yes`、`卡顿细节` 0 次、退出 clean。",
-    "Applet 退出回归：Sphaira Applet 启动 2.4.361 → B 连按两次退出 → Sphaira 重载；crash_reports 162→162；exit-mark 含 `workers joined`/`curl easy handles cleaned`/`curl_global_cleanup 完成`/`threads_open[exit] count=2`。",
-    "慢网 lab A/B：手机 shell 无 `NET_ADMIN`（`CapEff=0`，`tc`/`iptables` 被拒），系统级限速不可行；改用 lab build 在 `hg_sock_perform()` 做全链路 HTTP 限速（未进正式候选）。同条件 192KB/s + 快切未预热集：修复前 `lab-base` 出现 `[dec] read 失败`×2、13.75s 提前 EOF 并自动切下一集；修复版 `lab-fix` 干净通过（pfc 0 / read 失败 0 / EOF 0 / fetch_starts=3=集数）。另：慢预取钩子 3 集×20s PASS。权威汇总 `evidence/2.4.361/slowlab-rapid-20261223-075846/summary.json`。",
-    "未验/边界：真实无线环境（丢包/RTT/DNS 抽风/CDN 限速）未被 lab HTTP 限速覆盖，仍需用户侧复测；下一集预取在播放读频繁时可能按优先级中止、回退冷开；2.4.361 为候选，未走发版链。",
-    "`docs/evidence-2.4.361.md`、`evidence/2.4.361/`、`logs/build-2.4.361c.log`、`verify-receipts/hgd/latest.json`。"
+    "**换集/换源/重载后先等新文件接管再认首帧**（`source/hg_play_activity.cpp`、`source/hg_play_activity.hpp`、`source/hg_play_state.hpp`、`source/spike_video_view.cpp`）：`loadfile` 是异步的，执行后十几毫秒内 `playback_time` 还是上一集的进度（实测 18.96s / 22.58s）。原来只有\"重载\"路径有接管闸门（`reloadSeekTargetMs` / `reloadAwaitPosReset`），普通换集被 `resetReloadGuard` 清零后，兜底首帧判据立刻用旧值判\"出画\"；同一窗口 `spike_video_view` 的 freeze 判据用旧值连打 `卡顿细节 kind=freeze`。",
+    "`doLoad` 入口立闸（`loadAwaitTakeover` + 记录 `loadStalePt0`，并置共享原子 `hg::g_play_takeover_pending`），直到 mpv 已换到本次文件（`filepath == lastLoadUrl`）、`|playback_time - loadStalePt0| > 0.05`、dec 模式本次 ctx 已解出首样本（t5>0）才放开首帧判据。",
+    "兜底首帧、正常首帧、起播看门狗三条认首帧路径都受闸门约束；期间 freeze 判据暂停；`armReloadSeek`（切档/回位）共用同一闸门；`resetReloadGuard`（新播放/离开）清零。",
+    "新增日志：`等新文件接管（旧 playback_time=…）`、`新文件已接管（file=…，playback_time=…）→ 放开首帧判据`。",
+    "**首帧 trace 打点补稳**（`source/hg_play_activity.cpp`、`source/hg_boot_trace.cpp`）：兜底判定被闸门收掉后 'play: first frame' 只剩看门狗/正常出画路径；正常出画路径补 `hg_bt(\"play: first frame\")`，`hg_bt` 写 `hg-boot-trace.txt` 加互斥 + 重试 3 次（并发 `fopen` 会丢行，首帧判据 first_frame_pairs 不能靠碰运气）。",
+    "静态：`rebuild-su.sh` rc=0；port-gates 全绿；`verify-receipt` → 2.4.362 / sha256 `7706c1255babdd6…` / strings_ok=true（425 串）。",
+    "真机（3 集×20s、DOWN 换集、无测试钩子）：PASS —— hgdec://2/4/6；`首帧（兜底判定` 0、`卡顿细节` 0、`paused-for-cache=yes` 0、`[dec] read 失败` 0、提前 EOF 0；`等新文件接管`/`新文件已接管` 各 3 次；首帧 trace 625/1027/434ms；crash 162→162；exit 7308ms；启动冒烟 PASS；device-accept 5 pass / 4 blocked（V8 成立）。对照（2.4.361 候选）：`evidence/2.4.361/slownet-retest-20261223-072057/main.log` 有旧 pt 的兜底首帧与换集窗伪 freeze。",
+    "未验/边界：真实无线环境未复测。",
+    "`docs/evidence-2.4.362.md`、`evidence/2.4.362/`、`logs/build-2.4.362.log`、`verify-receipts/hgd/latest.json`。"
   ],
-  "url": "https://gh-proxy.com/https://github.com/zys123444444-dotcom/zys123444444-dotcom.github.io/releases/download/v2.4.361/hongguodong2.4.361.nro",
+  "url": "https://gh-proxy.com/https://github.com/zys123444444-dotcom/zys123444444-dotcom.github.io/releases/download/v2.4.362/hongguodong2.4.362.nro",
   "mirrors": [
-    "https://gh-proxy.com/https://github.com/zys123444444-dotcom/zys123444444-dotcom.github.io/releases/download/v2.4.361/hongguodong2.4.361.nro",
-    "https://ghproxy.net/https://github.com/zys123444444-dotcom/zys123444444-dotcom.github.io/releases/download/v2.4.361/hongguodong2.4.361.nro",
-    "https://ghfast.top/https://github.com/zys123444444-dotcom/zys123444444-dotcom.github.io/releases/download/v2.4.361/hongguodong2.4.361.nro",
-    "https://github.com/zys123444444-dotcom/zys123444444-dotcom.github.io/releases/download/v2.4.361/hongguodong2.4.361.nro"
+    "https://gh-proxy.com/https://github.com/zys123444444-dotcom/zys123444444-dotcom.github.io/releases/download/v2.4.362/hongguodong2.4.362.nro",
+    "https://ghproxy.net/https://github.com/zys123444444-dotcom/zys123444444-dotcom.github.io/releases/download/v2.4.362/hongguodong2.4.362.nro",
+    "https://ghfast.top/https://github.com/zys123444444-dotcom/zys123444444-dotcom.github.io/releases/download/v2.4.362/hongguodong2.4.362.nro",
+    "https://github.com/zys123444444-dotcom/zys123444444-dotcom.github.io/releases/download/v2.4.362/hongguodong2.4.362.nro"
   ],
   "notice": {
     "lines": [
       "红果冻 NRO 2.4.91：分类页黑方块/页签十字键/下载确认框/计数口径 已修"
     ]
   },
-  "published": "2026-12-23T09:27:49+08:00",
+  "published": "2026-12-23T11:28:14+08:00",
   "strategy": {
     "version": 1,
     "vt_sign_v2": 1,
@@ -90,14 +85,14 @@
       }
     ]
   },
-  "gz_url": "https://gh-proxy.com/https://github.com/zys123444444-dotcom/zys123444444-dotcom.github.io/releases/download/v2.4.361/hongguodong2.4.361.nro.gz",
-  "gz_md5": "70856db9447e18e9f39a021002c69dee",
-  "gz_size": 13709431,
+  "gz_url": "https://gh-proxy.com/https://github.com/zys123444444-dotcom/zys123444444-dotcom.github.io/releases/download/v2.4.362/hongguodong2.4.362.nro.gz",
+  "gz_md5": "56c09c851f832352f41355c4a558ce2e",
+  "gz_size": 13710033,
   "gz_mirrors": [
-    "https://gh-proxy.com/https://github.com/zys123444444-dotcom/zys123444444-dotcom.github.io/releases/download/v2.4.361/hongguodong2.4.361.nro.gz",
-    "https://ghproxy.net/https://github.com/zys123444444-dotcom/zys123444444-dotcom.github.io/releases/download/v2.4.361/hongguodong2.4.361.nro.gz",
-    "https://ghfast.top/https://github.com/zys123444444-dotcom/zys123444444-dotcom.github.io/releases/download/v2.4.361/hongguodong2.4.361.nro.gz",
-    "https://github.com/zys123444444-dotcom/zys123444444-dotcom.github.io/releases/download/v2.4.361/hongguodong2.4.361.nro.gz"
+    "https://gh-proxy.com/https://github.com/zys123444444-dotcom/zys123444444-dotcom.github.io/releases/download/v2.4.362/hongguodong2.4.362.nro.gz",
+    "https://ghproxy.net/https://github.com/zys123444444-dotcom/zys123444444-dotcom.github.io/releases/download/v2.4.362/hongguodong2.4.362.nro.gz",
+    "https://ghfast.top/https://github.com/zys123444444-dotcom/zys123444444-dotcom.github.io/releases/download/v2.4.362/hongguodong2.4.362.nro.gz",
+    "https://github.com/zys123444444-dotcom/zys123444444-dotcom.github.io/releases/download/v2.4.362/hongguodong2.4.362.nro.gz"
   ],
   "cms_pool_updated": "2026-12-14T10:55:30+08:00"
 }
