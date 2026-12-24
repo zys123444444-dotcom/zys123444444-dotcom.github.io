@@ -1,32 +1,33 @@
 {
-  "version": "2.4.362",
-  "versionCode": 24362,
-  "size": 28762741,
-  "md5": "943c1ced1fe752653194280438fa22f1",
+  "version": "2.4.363",
+  "versionCode": 24363,
+  "size": 28766837,
+  "md5": "3717010c602915d2c17df98ae374edee",
   "notes": [
-    "**换集/换源/重载后先等新文件接管再认首帧**（`source/hg_play_activity.cpp`、`source/hg_play_activity.hpp`、`source/hg_play_state.hpp`、`source/spike_video_view.cpp`）：`loadfile` 是异步的，执行后十几毫秒内 `playback_time` 还是上一集的进度（实测 18.96s / 22.58s）。原来只有\"重载\"路径有接管闸门（`reloadSeekTargetMs` / `reloadAwaitPosReset`），普通换集被 `resetReloadGuard` 清零后，兜底首帧判据立刻用旧值判\"出画\"；同一窗口 `spike_video_view` 的 freeze 判据用旧值连打 `卡顿细节 kind=freeze`。",
-    "`doLoad` 入口立闸（`loadAwaitTakeover` + 记录 `loadStalePt0`，并置共享原子 `hg::g_play_takeover_pending`），直到 mpv 已换到本次文件（`filepath == lastLoadUrl`）、`|playback_time - loadStalePt0| > 0.05`、dec 模式本次 ctx 已解出首样本（t5>0）才放开首帧判据。",
-    "兜底首帧、正常首帧、起播看门狗三条认首帧路径都受闸门约束；期间 freeze 判据暂停；`armReloadSeek`（切档/回位）共用同一闸门；`resetReloadGuard`（新播放/离开）清零。",
-    "新增日志：`等新文件接管（旧 playback_time=…）`、`新文件已接管（file=…，playback_time=…）→ 放开首帧判据`。",
-    "**首帧 trace 打点补稳**（`source/hg_play_activity.cpp`、`source/hg_boot_trace.cpp`）：兜底判定被闸门收掉后 'play: first frame' 只剩看门狗/正常出画路径；正常出画路径补 `hg_bt(\"play: first frame\")`，`hg_bt` 写 `hg-boot-trace.txt` 加互斥 + 重试 3 次（并发 `fopen` 会丢行，首帧判据 first_frame_pairs 不能靠碰运气）。",
-    "静态：`rebuild-su.sh` rc=0；port-gates 全绿；`verify-receipt` → 2.4.362 / sha256 `7706c1255babdd6…` / strings_ok=true（425 串）。",
-    "真机（3 集×20s、DOWN 换集、无测试钩子）：PASS —— hgdec://2/4/6；`首帧（兜底判定` 0、`卡顿细节` 0、`paused-for-cache=yes` 0、`[dec] read 失败` 0、提前 EOF 0；`等新文件接管`/`新文件已接管` 各 3 次；首帧 trace 625/1027/434ms；crash 162→162；exit 7308ms；启动冒烟 PASS；device-accept 5 pass / 4 blocked（V8 成立）。对照（2.4.361 候选）：`evidence/2.4.361/slownet-retest-20261223-072057/main.log` 有旧 pt 的兜底首帧与换集窗伪 freeze。",
-    "未验/边界：真实无线环境未复测。",
-    "`docs/evidence-2.4.362.md`、`evidence/2.4.362/`、`logs/build-2.4.362.log`、`verify-receipts/hgd/latest.json`。"
+    "**缓存债（L968）**：`source/hg_cache_gc.cpp/.hpp` 为唯一实现；`source/hg_prefetch.cpp` 预取写完 head cache 后按 32MB 预算 GC；`source/hg_hang_guard.cpp` 看门狗 30s tick 分批清存量（每拍上限 32 个文件，非 UI 线程）；`source/hg_settings_activity.hpp`「清理缓存与日志」一次清空 head cache 并在状态行报告；`cache/cov` 按 400 个最新裁剪。",
+    "**A/V 不同步（L969）**：`source/mpv_core.cpp` WARN 分支识别 `Audio/Video desynchronisation detected` → 10s 节流 + 焦点闸后 `command_async(\"set\",\"framedrop\",\"vo\")`，只影响当前集；阴性开关 `flags/hg-av-desync-off.txt`；不改 1x 默认 framedrop 策略。",
+    "**更新器旧版残留（L970）**：`source/hg_update_policy.hpp` 解析 NRO 尾部 NACP（标题 `hongguodong` + +0x3060 displayVersion，拒绝番茄冻/解析失败）；`source/hg_update.hpp` 成功路径清旧版 NRO、`update/*.nro`、`/switch/hongguo-installer.nro`、`.old/.new`、target.txt；`upd_self_install` 只装 `ver > HG_VERSION`；`installer/installer.c` 同样在安装成功后清理。运行文件名不变（前向器路径依赖）；≤2.4.358 老用户仍需手动安装一次新版。",
+    "静态：`rebuild-su.sh` rc=0；port-gates 全绿（含 G116/G117）；`verify-receipt` → 2.4.363 / sha256 `fb885f55bc101481…` / strings_ok=true（433 串）。",
+    "宿主单测：`test_cache_gc` 31 项、`test_update_policy` 17 项、`test_audio_policy` 19 项 PASS。",
+    "真机：部署/启动冒烟 PASS 2.4.363；看门狗 GC 两拍共删 64 个文件（~135MB）；设置页「清理缓存与日志」清头缓存 667 个、释放≈901728KB，清理后 cache head_files=0；清理后 play-smoke 首帧 579ms PASS；更新器旧包 `[upd] 跳过旧包` 删除、2.4.364 测试包安装后清旧 NRO/update 残留包且未删非本 App NRO/AAA-fq，已恢复 2.4.363 槽位并复跑启动冒烟 PASS。",
+    "30min soak（16:35–17:07）：**PASS**（58 样本 / 1824.8s；exit_checks 全 true；crash 162→162）；出现 1 次 desync（不在 ao-reload/paused-for-cache 链：两者均 0），新自愈分支当场触发 `A/V 不同步 → framedrop=vo 追帧`（trace/event 各 1），之后无再 desync；2 次 `卡顿细节 kind=drop` 发生在此前（如实记录；2.4.362 同条件为 0）。等新文件接管 23/23、预打开命中 23、首帧兜底 0。",
+    "收尾阀门：通过 40 / 跳过 1 / 失败 1（V8/V25/V30/V31 全绿；V12 L764 既有触发器红，与本版无关；V17 已审计跳过）。",
+    "未验/边界：真实无线更新链路；`installer.c` 仅静态+编译；≤2.4.358 老用户手动安装一次。",
+    "`docs/evidence-2.4.363.md`、`evidence/2.4.363/`、`evidence/2.4.363/verify-20261224/`、`verify-receipts/hgd/latest.json`。"
   ],
-  "url": "https://gh-proxy.com/https://github.com/zys123444444-dotcom/zys123444444-dotcom.github.io/releases/download/v2.4.362/hongguodong2.4.362.nro",
+  "url": "https://gh-proxy.com/https://github.com/zys123444444-dotcom/zys123444444-dotcom.github.io/releases/download/v2.4.363/hongguodong2.4.363.nro",
   "mirrors": [
-    "https://gh-proxy.com/https://github.com/zys123444444-dotcom/zys123444444-dotcom.github.io/releases/download/v2.4.362/hongguodong2.4.362.nro",
-    "https://ghproxy.net/https://github.com/zys123444444-dotcom/zys123444444-dotcom.github.io/releases/download/v2.4.362/hongguodong2.4.362.nro",
-    "https://ghfast.top/https://github.com/zys123444444-dotcom/zys123444444-dotcom.github.io/releases/download/v2.4.362/hongguodong2.4.362.nro",
-    "https://github.com/zys123444444-dotcom/zys123444444-dotcom.github.io/releases/download/v2.4.362/hongguodong2.4.362.nro"
+    "https://gh-proxy.com/https://github.com/zys123444444-dotcom/zys123444444-dotcom.github.io/releases/download/v2.4.363/hongguodong2.4.363.nro",
+    "https://ghproxy.net/https://github.com/zys123444444-dotcom/zys123444444-dotcom.github.io/releases/download/v2.4.363/hongguodong2.4.363.nro",
+    "https://ghfast.top/https://github.com/zys123444444-dotcom/zys123444444-dotcom.github.io/releases/download/v2.4.363/hongguodong2.4.363.nro",
+    "https://github.com/zys123444444-dotcom/zys123444444-dotcom.github.io/releases/download/v2.4.363/hongguodong2.4.363.nro"
   ],
   "notice": {
     "lines": [
       "红果冻 NRO 2.4.91：分类页黑方块/页签十字键/下载确认框/计数口径 已修"
     ]
   },
-  "published": "2026-12-23T11:28:14+08:00",
+  "published": "2026-12-24T19:31:33+08:00",
   "strategy": {
     "version": 1,
     "vt_sign_v2": 1,
@@ -85,14 +86,14 @@
       }
     ]
   },
-  "gz_url": "https://gh-proxy.com/https://github.com/zys123444444-dotcom/zys123444444-dotcom.github.io/releases/download/v2.4.362/hongguodong2.4.362.nro.gz",
-  "gz_md5": "56c09c851f832352f41355c4a558ce2e",
-  "gz_size": 13710033,
+  "gz_url": "https://gh-proxy.com/https://github.com/zys123444444-dotcom/zys123444444-dotcom.github.io/releases/download/v2.4.363/hongguodong2.4.363.nro.gz",
+  "gz_md5": "00b44989e56592d8e37639285d9921bb",
+  "gz_size": 13721566,
   "gz_mirrors": [
-    "https://gh-proxy.com/https://github.com/zys123444444-dotcom/zys123444444-dotcom.github.io/releases/download/v2.4.362/hongguodong2.4.362.nro.gz",
-    "https://ghproxy.net/https://github.com/zys123444444-dotcom/zys123444444-dotcom.github.io/releases/download/v2.4.362/hongguodong2.4.362.nro.gz",
-    "https://ghfast.top/https://github.com/zys123444444-dotcom/zys123444444-dotcom.github.io/releases/download/v2.4.362/hongguodong2.4.362.nro.gz",
-    "https://github.com/zys123444444-dotcom/zys123444444-dotcom.github.io/releases/download/v2.4.362/hongguodong2.4.362.nro.gz"
+    "https://gh-proxy.com/https://github.com/zys123444444-dotcom/zys123444444-dotcom.github.io/releases/download/v2.4.363/hongguodong2.4.363.nro.gz",
+    "https://ghproxy.net/https://github.com/zys123444444-dotcom/zys123444444-dotcom.github.io/releases/download/v2.4.363/hongguodong2.4.363.nro.gz",
+    "https://ghfast.top/https://github.com/zys123444444-dotcom/zys123444444-dotcom.github.io/releases/download/v2.4.363/hongguodong2.4.363.nro.gz",
+    "https://github.com/zys123444444-dotcom/zys123444444-dotcom.github.io/releases/download/v2.4.363/hongguodong2.4.363.nro.gz"
   ],
   "cms_pool_updated": "2026-12-14T10:55:30+08:00"
 }
