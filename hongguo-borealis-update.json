@@ -1,32 +1,33 @@
 {
-  "version": "2.4.364",
-  "versionCode": 24364,
-  "size": 28766837,
-  "md5": "4005f80d45d50e34e9d03b4628d854b2",
+  "version": "2.4.371",
+  "versionCode": 24371,
+  "size": 28836469,
+  "md5": "9adc3f8b60319028847de87a2057206a",
   "notes": [
-    "**手动清理卡 UI/FS（P0）**：新增 `source/hg_cleanup.hpp`（唯一执行点）+ `source/hg_cleanup_policy.hpp`（纯函数）。raw `FsDirRead` 递归计数不 stat；≤500 文件且不超预算的小目录才走 HOS 递归删；>500 / 计数失败 / 超预算走 `deleteTreeChunked`（逐文件 remove，每 16 个 sleep 80ms，trace `chunk done=`）。`清除封面缓存`（只清 cov）与 `清理缓存与日志`（cov + `hg-head-*` + 历史日志 + 旧上报包保留最新 3）共用 `deleteItemAuto`。",
-    "**一次性预算侧门（P0）**：`flags/hg-cleanup-budget.txt`（正数=本次最多删 N 个文件，读完即删；无/≤0=不限）。预算用尽保留真实进度，结果追加「预算已用尽，剩余 N 个待下次清理」，不伪 100%。",
-    "**进度与结果（P1）**：worker 只写原子计数（不解引用页面 `this`）；设置页主线程每 300ms 刷 `清理中… 已清理 N/M 个文件（P%）· 阶段 · 用时`；结果写 `logs/hg-cleanup-last.txt`，重进设置页显示 `上次清理：…`。",
-    "**写闸与目录重建（P1）**：新增 `source/hg_cache_gate.hpp`；清理期间封面读/写、头缓存/侧车写跳过（`hg_image.hpp`/`hg_prefetch.cpp`/`hg_dec_stream.cpp`）；结束 `cache/cov` 重建 + `resetCoverMkdirState()`；`cover_disk_save` 首次写前补 mkdir（清理后本会话封面缓存还能继续写）。",
-    "**线程退出**：worker 循环认 `g_hg_exiting`，登记 `tools/exit-thread-registry.tsv`（G113 R5），`main.cpp` 退出 `hgclean::stop_and_join()` 有界 join（exit-mark `cleanup_joined=`）。",
-    "静态：最终产物 2.4.364 / sha256 `09893b4e16cbf6ed…` / strings_ok=true（446 串）；`rebuild-su.sh` rc=0；`port-gates` 全绿（G116 改查 hg_cleanup、G119（内含宿主单测 26 项 + 阳性 1/阴性 11/事故 1）、G113 线程登记）。",
-    "真机（最终 sha）：`startup-smoke` 2.4.364 PASS；预算 20 → `cov chunk done=16/94`、删 20 剩 74（结果含「预算已用尽，剩余 74 个待下次清理」，flag 读完即删）；去预算全量 → cov 73 + 日志 1 = 74 全删（释放约 2MB）；`cache/cov` 重建后切页签再生 72 个 .bin；清理期间轮询桥 /status 60/60 ok、0 err；退出 `cleanup worker joined=1`；play-smoke PASS（首帧 254ms，退出 5860ms，失败 0）；crash 162→162；app idle / 槽位 `09893b4e…`。",
-    "首版构建（9466380f）另验预算 200（cov64+head6+log1 全删 11MB）与预算 20/全量；最终 sha 只微调状态行位置/字体。",
-    "边界：真实 >500 文件目录未在真机出现（分片路径由预算强制触发；mustChunk>500 由 G119 内含单测覆盖）；上报包两轮 reports=0 未构造假报告；未引入确认框；2.4.363 GC 未改。"
+    "**首页异步重建只在栈顶时动网格/焦点**（`source/hg_home_activity.cpp` + `.hpp`）：",
+    "新增 `hg_home_is_top(tok)`（按 `g_homeTopAlive` 判本首页实例是否当前前台）；`onContentAvailable` 在 `startLoad` 之前登记前台实例（首屏同步渲染也能落焦点），`onPause` 照旧清空。",
+    "`rebuildGrid()` / `rebuildFavGrid()` 开头：不在栈顶（用户已进详情/播放/设置）→ 只记 `pageDirty` + `pageRebuildDeferred` 并落 `[hg] 首页不在栈顶 → 跳过网格重建（延后到返回）`，**不重建数据源、不 `giveFocus`/`selectRowAt(0)`/`hg_focus_grid_first`**。",
+    "`onResume`：发现页有延后标记 → 下一帧补建（`[hg] 返回发现页：补建被延后的首页网格`）；追剧/最近观看把 `pageRebuildDeferred[page]` 并入重建条件；焦点复核/延迟重建/30ms 兜底全部加栈顶守卫；`setPageNow` 重建时清延后标记。",
+    "**目录集数异常日志打印实际 cap**（`hgcore/hg_fetch.cpp`）：`detail_from_directory()` 的 `[hgcore] directory 集数异常（%d）→ 夹到 %d` 第二参数由硬编码 `2000` 改为 `cap`（`=min(cnt,2000)`，与截断上限同源）；CMS 两处仍打印 `cepCap`。",
+    "闸门：G127 `tools/gate-home-focus-guard.py`（阳性 1 + 阴性 12 + 事故片段 `inc-G127-home-focus-steal-old.txt`）；G128 `tools/gate-directory-log-cap.py`（阳性 1 + 阴性 3 + 事故片段 `inc-G128-directory-log-cap-old.txt`）；接入 `port-gates.sh`，登记 `gates-registry/uvc-registry/allowed-edits/artifact-strings`。",
+    "缓存/TSV/用户文件格式；网络请求路径；共享库与 fq 工程。正常（栈顶）切页/进详情返回的焦点落点行为与 2.4.370 等价。",
+    "静态：`rebuild-su.sh` rc=0；`port-gates` 全绿（含 G127/G128；既有 SKIP G2/G6）；`verify-receipt` 2.4.371 / strings_ok=true（详见 `docs/evidence-2.4.371.md`）。",
+    "真机（槽位 `/switch/AAA-hgd.nro` = `b354127e…`）：部署/启动验身 2.4.371 + startup-smoke PASS；追剧页按 Y 触发后台刷新、刷新返回前 A 进详情 → 日志 2 次 `首页不在栈顶 → 跳过网格重建（延后到返回）page=1`，竞态窗口无 page=1 网格重建/`焦点：page=1`，详情页焦点白框仍在第 1 集（截图 `detail-race-p1.jpg`）；按 B 返回追剧页 → `返回追剧页：栈顶外期间延后的网格重建（用户文件未变）→ 补建` + `焦点：page=1 → 第一张卡` + `网格重建（统一入口）：page=1 条数=13`；最近观看/下载/发现页正常；退出 clean、crash 164→164。详见 `docs/evidence-2.4.371.md`。",
+    "未验（blocked）：发现页 page=0 延后补建真机窗口未撞上（刷新先返回；G127 静态断言覆盖）；真机 `cnt>2000` 目录兜底日志（G128 静态覆盖）；首帧 A/B（候选未发版，ab-scope 需全量 A/B）；release/弹幕自动下一集/outbox/installer（未改）。"
   ],
-  "url": "https://gh-proxy.com/https://github.com/zys123444444-dotcom/zys123444444-dotcom.github.io/releases/download/v2.4.364/hongguodong2.4.364.nro",
+  "url": "https://gh-proxy.com/https://github.com/zys123444444-dotcom/zys123444444-dotcom.github.io/releases/download/v2.4.371/hongguodong2.4.371.nro",
   "mirrors": [
-    "https://gh-proxy.com/https://github.com/zys123444444-dotcom/zys123444444-dotcom.github.io/releases/download/v2.4.364/hongguodong2.4.364.nro",
-    "https://ghproxy.net/https://github.com/zys123444444-dotcom/zys123444444-dotcom.github.io/releases/download/v2.4.364/hongguodong2.4.364.nro",
-    "https://ghfast.top/https://github.com/zys123444444-dotcom/zys123444444-dotcom.github.io/releases/download/v2.4.364/hongguodong2.4.364.nro",
-    "https://github.com/zys123444444-dotcom/zys123444444-dotcom.github.io/releases/download/v2.4.364/hongguodong2.4.364.nro"
+    "https://gh-proxy.com/https://github.com/zys123444444-dotcom/zys123444444-dotcom.github.io/releases/download/v2.4.371/hongguodong2.4.371.nro",
+    "https://ghproxy.net/https://github.com/zys123444444-dotcom/zys123444444-dotcom.github.io/releases/download/v2.4.371/hongguodong2.4.371.nro",
+    "https://ghfast.top/https://github.com/zys123444444-dotcom/zys123444444-dotcom.github.io/releases/download/v2.4.371/hongguodong2.4.371.nro",
+    "https://github.com/zys123444444-dotcom/zys123444444-dotcom.github.io/releases/download/v2.4.371/hongguodong2.4.371.nro"
   ],
   "notice": {
     "lines": [
       "红果冻 NRO 2.4.91：分类页黑方块/页签十字键/下载确认框/计数口径 已修"
     ]
   },
-  "published": "2026-12-25T10:53:19+08:00",
+  "published": "2026-12-28T17:56:47+08:00",
   "strategy": {
     "version": 1,
     "vt_sign_v2": 1,
@@ -85,14 +86,14 @@
       }
     ]
   },
-  "gz_url": "https://gh-proxy.com/https://github.com/zys123444444-dotcom/zys123444444-dotcom.github.io/releases/download/v2.4.364/hongguodong2.4.364.nro.gz",
-  "gz_md5": "230a9936d374ed2872bc682b8419aa7a",
-  "gz_size": 13728357,
+  "gz_url": "https://gh-proxy.com/https://github.com/zys123444444-dotcom/zys123444444-dotcom.github.io/releases/download/v2.4.371/hongguodong2.4.371.nro.gz",
+  "gz_md5": "b0da52091db900558d2a631fc1919a69",
+  "gz_size": 13744874,
   "gz_mirrors": [
-    "https://gh-proxy.com/https://github.com/zys123444444-dotcom/zys123444444-dotcom.github.io/releases/download/v2.4.364/hongguodong2.4.364.nro.gz",
-    "https://ghproxy.net/https://github.com/zys123444444-dotcom/zys123444444-dotcom.github.io/releases/download/v2.4.364/hongguodong2.4.364.nro.gz",
-    "https://ghfast.top/https://github.com/zys123444444-dotcom/zys123444444-dotcom.github.io/releases/download/v2.4.364/hongguodong2.4.364.nro.gz",
-    "https://github.com/zys123444444-dotcom/zys123444444-dotcom.github.io/releases/download/v2.4.364/hongguodong2.4.364.nro.gz"
+    "https://gh-proxy.com/https://github.com/zys123444444-dotcom/zys123444444-dotcom.github.io/releases/download/v2.4.371/hongguodong2.4.371.nro.gz",
+    "https://ghproxy.net/https://github.com/zys123444444-dotcom/zys123444444-dotcom.github.io/releases/download/v2.4.371/hongguodong2.4.371.nro.gz",
+    "https://ghfast.top/https://github.com/zys123444444-dotcom/zys123444444-dotcom.github.io/releases/download/v2.4.371/hongguodong2.4.371.nro.gz",
+    "https://github.com/zys123444444-dotcom/zys123444444-dotcom.github.io/releases/download/v2.4.371/hongguodong2.4.371.nro.gz"
   ],
   "cms_pool_updated": "2026-12-14T10:55:30+08:00"
 }
